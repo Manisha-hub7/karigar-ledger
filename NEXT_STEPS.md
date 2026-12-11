@@ -2,13 +2,15 @@
 
 Your 10 agents are live in Lyzr and their tools work. Follow these steps in order.
 
-## Step 1. Keep your computer running
+## Step 1. Know where the tool server lives
 
-Lyzr's agents call the tool server on **your computer** through a Cloudflare tunnel.
+Lyzr's agents call the tool server on **Render** (free plan) at a fixed address:
+`https://karigar-ledger-tools.onrender.com`. Your computer doesn't need to stay on.
 
-- Keep the computer **on, plugged in, and awake** (Settings > System > Power > Screen and sleep > "Never" while plugged in).
-- Don't restart or shut down the computer, and don't close the Claude app, until your demo is over.
-- To check it's working, open `https://loop-christine-iii-outlets.trycloudflare.com/health` in any browser. You should see `{"ok":true}`.
+Two things to know about the free plan:
+
+- **It sleeps after 15 minutes with no calls.** The first call after that takes up to a minute. **Before any demo**, open `https://karigar-ledger-tools.onrender.com/health` in a browser and wait until it shows `{"ok":true}`.
+- **The ledger is wiped when it sleeps or restarts.** Orders you created earlier may be gone. The demo users J001, K001 and K002 always come back. So start each demo by creating a fresh order (message 0 below).
 
 ## Step 2. Upload the knowledge files (about 5 minutes)
 
@@ -49,17 +51,18 @@ For each of **Wastage Advisor**, **Voice Intake** and **Settlement Agent**:
 
 Open **Karigar Ledger Manager**, then the **Playground** tab. Type each message below and press Enter. When the agent reads details back, reply `YES`.
 
-A test order already exists: **KL-5D5BEB** (J001 gave K001 30.000 g of 22K gold for a chain, 4% wastage, due 2026-12-18).
+In the table, replace **KL-XXXXXX** with the order ID the Manager gives you in message 0.
 
 | # | Type this | What should happen |
 |---|---|---|
-| 1 | `I am karigar K001. ACCEPT order KL-5D5BEB.` | The order becomes ISSUED. |
-| 2 | `I am karigar K001. I returned 28.765 g for order KL-5D5BEB.` then `YES` | Read-back, then the order is RETURNED with a **35 mg deficit** and the formula shown. |
+| 0 | `I am jeweller J001. Issue 30 grams of 22K gold to karigar K001 for a chain, agreed wastage 4%, due in 7 days.` then `YES` (and `Normal order` if it asks) | Read-back, then a new order **KL-……** in DRAFT. |
+| 1 | `I am karigar K001. ACCEPT order KL-XXXXXX.` | The order becomes ISSUED. |
+| 2 | `I am karigar K001. I returned 28.765 g for order KL-XXXXXX.` then `YES` | Read-back, then the order is RETURNED with a **35 mg deficit** and the formula shown. |
 | 3 | `I am jeweller J001. Is 4% wastage normal for a chain?` | A typical range, ending with "Advisory only…". |
 | 4 | `I am jeweller J001. Which of my orders are due soon?` | A list of open orders with days left. |
-| 5 | `I am jeweller J001. Settle order KL-5D5BEB with majdoori 2500 rupees.` | Settlement summary version 1, asking both sides for YES. |
-| 6 | `I am jeweller J001. YES to summary 1 for KL-5D5BEB.` | J001's vote is recorded. |
-| 7 | `I am karigar K001. YES to summary 1 for KL-5D5BEB.` | The order is SETTLED, a UPI link is given to J001, and the trust score is updated. |
+| 5 | `I am jeweller J001. Settle order KL-XXXXXX with majdoori 2500 rupees.` | Settlement summary version 1, asking both sides for YES. |
+| 6 | `I am jeweller J001. YES to summary 1 for KL-XXXXXX.` | J001's vote is recorded. |
+| 7 | `I am karigar K001. YES to summary 1 for KL-XXXXXX.` | The order is SETTLED, a UPI link is given to J001, and the trust score is updated. |
 | 8 | `I am karigar K001. Log 0.120 g dust today.` then `YES` | The dhul entry is logged (kept apart from orders). |
 | 9 | `I am jeweller J001. Give me my weekly digest.` | A summary of the week's numbers. |
 
@@ -77,15 +80,12 @@ If an answer looks wrong, note the message number and what it said, and ask Clau
 
 ## If something stops working
 
-Symptoms: agents say a tool failed, or the `/health` link doesn't open.
+Symptoms: agents say a tool failed, or "order not found".
 
-1. Open PowerShell in the project folder and run:
+1. Open `https://karigar-ledger-tools.onrender.com/health` and wait up to a minute. It was probably asleep. Then send your message again.
+2. "Order not found": the server slept and the ledger was wiped. Create a fresh order (message 0).
+3. Still failing: sign in at https://dashboard.render.com, open **karigar-ledger-tools**, and look at **Logs**. Or ask Claude.
 
-   ```
-   powershell -ExecutionPolicy Bypass -File scripts\start_demo.ps1
-   ```
+Changing the code: push to the private GitHub repo `Manisha-hub7/karigar-ledger` and Render redeploys automatically (this also wipes the ledger).
 
-   It opens two windows (server and tunnel) and prints a **new** public URL.
-2. Lyzr still points at the old URL, so ask Claude to "re-add the Lyzr tools with the new URL". The tool set has to be replaced and attached to the agents again.
-
-For a link that never changes, the server can be hosted on Render instead. Ask Claude to set that up.
+**Backup option:** `scripts\start_demo.ps1` still runs the server on your own computer through a Cloudflare tunnel. It gives a different address, though, so all 23 Lyzr tools would have to be pointed at it.
