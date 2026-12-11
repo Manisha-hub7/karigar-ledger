@@ -1,0 +1,173 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Karigar Ledger - Voice Intake tools",
+    "description": "Deterministic tools for the Karigar Ledger multi-agent system. All weights are strings in grams with up to 3 decimals.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tools/record_consent": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Record whether a user agrees to voice recording. Required before transcribe.",
+        "description": "Record whether a user agrees to voice recording. Required before transcribe.",
+        "operationId": "record_consent",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/transcribe": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Store a voice note as evidence (SHA-256) and return its transcript.",
+        "description": "Store a voice note as evidence (SHA-256) and return its transcript.",
+        "operationId": "transcribe",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscribeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ConsentIn": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "User ID of a registered jeweller or karigar, e.g. J001 or K001."
+          },
+          "granted": {
+            "type": "boolean",
+            "title": "Granted",
+            "description": "true if the user agreed to voice recording; false = text only, no audio stored."
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "granted"
+        ],
+        "title": "ConsentIn"
+      },
+      "TranscribeIn": {
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "title": "Speaker",
+            "description": "User ID of a registered jeweller or karigar, e.g. J001 or K001."
+          },
+          "order_id": {
+            "type": "string",
+            "title": "Order Id",
+            "description": "Order ID if the note is about an existing order.",
+            "nullable": true
+          },
+          "audio_url": {
+            "type": "string",
+            "title": "Audio Url",
+            "description": "HTTPS URL of the voice note. Give this or audio_base64.",
+            "nullable": true
+          },
+          "audio_base64": {
+            "type": "string",
+            "title": "Audio Base64",
+            "description": "Base64 audio bytes. Give this or audio_url.",
+            "nullable": true
+          },
+          "audio_format": {
+            "type": "string",
+            "title": "Audio Format",
+            "description": "File extension: ogg, opus, mp3, m4a, wav or webm.",
+            "default": "ogg"
+          },
+          "language_hint": {
+            "type": "string",
+            "title": "Language Hint",
+            "description": "kannada, hindi, tamil, bengali or english.",
+            "nullable": true
+          },
+          "test_transcript": {
+            "type": "string",
+            "title": "Test Transcript",
+            "description": "Demo only. Ignored unless the server sets KL_ALLOW_TEST_TRANSCRIPT=1.",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "speaker"
+        ],
+        "title": "TranscribeIn"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://loop-christine-iii-outlets.trycloudflare.com"
+    }
+  ]
+}

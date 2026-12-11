@@ -1,0 +1,46 @@
+{
+  "note": "Synthetic demo orders that show the full flow. Numbers in 'balance' were produced by calculate_balance.",
+  "orders": [
+    {
+      "order_id": "KL-DEMO01",
+      "jeweller_id": "J001",
+      "karigar_id": "K001",
+      "item": "chain",
+      "item_original": "ಸರಪಳಿ",
+      "gold_weight_g": "30.000",
+      "purity": "22K",
+      "agreed_wastage_pct": "4",
+      "order_type": "normal",
+      "state": "RETURNED",
+      "returned_g": "28.765",
+      "balance": {
+        "allowed_wastage_g": "1.200",
+        "expected_return_g": "28.800",
+        "balance_g": "0.035",
+        "balance_mg": 35,
+        "status": "DEFICIT",
+        "formula": "allowed wastage = 30.000 x 4% = 1.200 g; expected return = 30.000 - 1.200 = 28.800 g; balance = 28.765 - 28.800 = -0.035 g"
+      }
+    },
+    {
+      "order_id": "KL-DEMO02",
+      "jeweller_id": "J002",
+      "karigar_id": "K002",
+      "item": "haaram",
+      "gold_weight_g": "85.000",
+      "purity": "22K",
+      "agreed_wastage_pct": "7",
+      "order_type": "wedding",
+      "state": "SETTLED",
+      "returned_g": "79.060",
+      "balance": {
+        "allowed_wastage_g": "5.950",
+        "expected_return_g": "79.050",
+        "balance_g": "0.010",
+        "balance_mg": 10,
+        "status": "WITHIN_TOLERANCE"
+      },
+      "majdoori_inr": "12500.00"
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Karigar Ledger - Deadline Guardian tools",
+    "description": "Deterministic tools for the Karigar Ledger multi-agent system. All weights are strings in grams with up to 3 decimals.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tools/get_open_orders": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Open orders for one user, sorted by due date, with days left and suggested reminder actions.",
+        "description": "Open orders for one user, sorted by due date, with days left and suggested reminder actions.",
+        "operationId": "get_open_orders",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenOrdersIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/log_milestone_photo": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Log a karigar's progress photo; moves an ISSUED order to IN_PROGRESS.",
+        "description": "Log a karigar's progress photo; moves an ISSUED order to IN_PROGRESS.",
+        "operationId": "log_milestone_photo",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MilestoneIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/log_reminder": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Log that a reminder was sent. Refuses if one was sent in the last 24 hours.",
+        "description": "Log that a reminder was sent. Refuses if one was sent in the last 24 hours.",
+        "operationId": "log_reminder",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "MilestoneIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Image Url"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage",
+            "description": "e.g. ghat (raw frame), stone_setting, polishing, finished."
+          },
+          "logged_by": {
+            "type": "string",
+            "title": "Logged By",
+            "description": "The karigar's user ID."
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "image_url",
+          "stage",
+          "logged_by"
+        ],
+        "title": "MilestoneIn"
+      },
+      "OpenOrdersIn": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "User ID of a registered jeweller or karigar, e.g. J001 or K001."
+          },
+          "as_of": {
+            "type": "string",
+            "title": "As Of",
+            "description": "ISO date; defaults to today in India.",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "title": "OpenOrdersIn"
+      },
+      "ReminderIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "to_role": {
+            "type": "string",
+            "enum": [
+              "karigar",
+              "jeweller",
+              "both"
+            ],
+            "title": "To Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "to_role"
+        ],
+        "title": "ReminderIn"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://loop-christine-iii-outlets.trycloudflare.com"
+    }
+  ]
+}

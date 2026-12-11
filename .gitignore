@@ -1,0 +1,11 @@
+# secrets and local state: never commit
+.secrets/
+data/
+.env
+
+# local tooling
+.venv/
+tools/
+__pycache__/
+*.pyc
+.pytest_cache/

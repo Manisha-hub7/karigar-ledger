@@ -1,0 +1,466 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Karigar Ledger - Settlement Agent tools",
+    "description": "Deterministic tools for the Karigar Ledger multi-agent system. All weights are strings in grams with up to 3 decimals.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tools/get_order": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Read one order with its history. Only the order's jeweller or karigar may read it.",
+        "description": "Read one order with its history. Only the order's jeweller or karigar may read it.",
+        "operationId": "get_order",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetOrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/propose_settlement": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Create the settlement summary (new version) that both parties must approve.",
+        "description": "Create the settlement summary (new version) that both parties must approve.",
+        "operationId": "propose_settlement",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/record_settlement_vote": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Record a YES/NO reply from the jeweller or karigar to a specific summary version.",
+        "description": "Record a YES/NO reply from the jeweller or karigar to a specific summary version.",
+        "operationId": "record_settlement_vote",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/close_settlement": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Close the order as SETTLED. Refuses unless both parties said YES to this summary version.",
+        "description": "Close the order as SETTLED. Refuses unless both parties said YES to this summary version.",
+        "operationId": "close_settlement",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/generate_upi_link": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "UPI payment link for the agreed majdoori to the karigar. Only after SETTLED. Share with the jeweller only.",
+        "description": "UPI payment link for the agreed majdoori to the karigar. Only after SETTLED. Share with the jeweller only.",
+        "operationId": "generate_upi_link",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIdIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/mark_payment_received": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "The karigar confirms the majdoori payment was received.",
+        "description": "The karigar confirms the majdoori payment was received.",
+        "operationId": "mark_payment_received",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/update_trust_score": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Recompute a karigar's Trust Score after a settlement. Share with that karigar only.",
+        "description": "Recompute a karigar's Trust Score after a settlement. Share with that karigar only.",
+        "operationId": "update_trust_score",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrustIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CloseIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "summary_version": {
+            "type": "integer",
+            "title": "Summary Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "summary_version"
+        ],
+        "title": "CloseIn"
+      },
+      "GetOrderIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "requesting_user_id": {
+            "type": "string",
+            "title": "Requesting User Id",
+            "description": "Who is asking. Must be the order's jeweller or karigar."
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "requesting_user_id"
+        ],
+        "title": "GetOrderIn"
+      },
+      "OrderIdIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id"
+        ],
+        "title": "OrderIdIn"
+      },
+      "PaymentIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "confirmed_by": {
+            "type": "string",
+            "title": "Confirmed By",
+            "description": "The karigar's user ID (the payee)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "confirmed_by"
+        ],
+        "title": "PaymentIn"
+      },
+      "ProposeIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "majdoori_inr": {
+            "type": "string",
+            "title": "Majdoori Inr",
+            "description": "Final majdoori in rupees as confirmed by the jeweller, e.g. '2500'."
+          },
+          "proposed_by": {
+            "type": "string",
+            "title": "Proposed By",
+            "description": "The jeweller's user ID."
+          },
+          "dispute_outcome": {
+            "type": "string",
+            "enum": [
+              "karigar",
+              "jeweller",
+              "none"
+            ],
+            "title": "Dispute Outcome",
+            "description": "Only when the order is DISPUTED, exactly as both parties agreed: whose position was not upheld.",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "majdoori_inr",
+          "proposed_by"
+        ],
+        "title": "ProposeIn"
+      },
+      "TrustIn": {
+        "properties": {
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id"
+          },
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "karigar_id",
+          "order_id"
+        ],
+        "title": "TrustIn"
+      },
+      "VoteIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "summary_version": {
+            "type": "integer",
+            "title": "Summary Version"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "User ID of a registered jeweller or karigar, e.g. J001 or K001."
+          },
+          "reply": {
+            "type": "string",
+            "title": "Reply",
+            "description": "The user's reply text exactly, e.g. YES, NO, ಹೌದು, हाँ."
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "summary_version",
+          "user_id",
+          "reply"
+        ],
+        "title": "VoteIn"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://loop-christine-iii-outlets.trycloudflare.com"
+    }
+  ]
+}

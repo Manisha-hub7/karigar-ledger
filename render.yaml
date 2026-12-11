@@ -1,0 +1,20 @@
+# Render Blueprint for the Karigar Ledger tool server (free plan).
+# Free plan notes: the service sleeps after 15 minutes without traffic (first call then
+# takes up to a minute), and the SQLite ledger resets on every restart, sleep or deploy.
+# Demo users J001/K001/K002 are re-seeded on start (KL_SEED_DEMO=1).
+services:
+  - type: web
+    name: karigar-ledger-tools
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: KL_SEED_DEMO
+        value: "1"
+      - key: KL_API_KEY
+        sync: false   # Render asks for this value when the Blueprint is created

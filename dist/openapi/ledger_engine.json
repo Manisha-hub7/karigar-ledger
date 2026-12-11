@@ -1,0 +1,431 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Karigar Ledger - Ledger Engine tools",
+    "description": "Deterministic tools for the Karigar Ledger multi-agent system. All weights are strings in grams with up to 3 decimals.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tools/create_job_issue": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Record a confirmed gold issue to a karigar. Order starts as DRAFT until the karigar accepts.",
+        "description": "Record a confirmed gold issue to a karigar. Order starts as DRAFT until the karigar accepts.",
+        "operationId": "create_job_issue",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIssueIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/accept_order": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Record the karigar's ACCEPT (order becomes ISSUED) or DISPUTE.",
+        "description": "Record the karigar's ACCEPT (order becomes ISSUED) or DISPUTE.",
+        "operationId": "accept_order",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/get_order": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Read one order with its history. Only the order's jeweller or karigar may read it.",
+        "description": "Read one order with its history. Only the order's jeweller or karigar may read it.",
+        "operationId": "get_order",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetOrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/calculate_balance": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "The only gold calculator: allowed wastage, expected return, balance (g and mg), status and formula.",
+        "description": "The only gold calculator: allowed wastage, expected return, balance (g and mg), status and formula.",
+        "operationId": "calculate_balance",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BalanceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/record_return": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Record a confirmed return weight for an order, compute the balance and set the order to RETURNED.",
+        "description": "Record a confirmed return weight for an order, compute the balance and set the order to RETURNED.",
+        "operationId": "record_return",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcceptIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id",
+            "description": "User ID of a registered jeweller or karigar, e.g. J001 or K001."
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACCEPT",
+              "DISPUTE"
+            ],
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "karigar_id",
+          "decision"
+        ],
+        "title": "AcceptIn"
+      },
+      "BalanceIn": {
+        "properties": {
+          "issued_g": {
+            "type": "string",
+            "title": "Issued G",
+            "description": "Issued gold in grams, string, up to 3 decimals, e.g. '30.000'."
+          },
+          "returned_g": {
+            "type": "string",
+            "title": "Returned G",
+            "description": "Returned gold in grams, string, up to 3 decimals, e.g. '28.765'."
+          },
+          "agreed_wastage_pct": {
+            "type": "string",
+            "title": "Agreed Wastage Pct",
+            "description": "Agreed wastage percent, e.g. '4'."
+          },
+          "tolerance_g": {
+            "type": "string",
+            "title": "Tolerance G",
+            "description": "Tolerance in grams, default '0.020'.",
+            "default": "0.020"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issued_g",
+          "returned_g",
+          "agreed_wastage_pct"
+        ],
+        "title": "BalanceIn"
+      },
+      "CreateIssueIn": {
+        "properties": {
+          "jeweller_id": {
+            "type": "string",
+            "title": "Jeweller Id",
+            "description": "User ID of a registered jeweller or karigar, e.g. J001 or K001."
+          },
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id",
+            "description": "User ID of a registered jeweller or karigar, e.g. J001 or K001."
+          },
+          "item": {
+            "type": "string",
+            "title": "Item",
+            "description": "Item name in English, e.g. chain."
+          },
+          "item_original": {
+            "type": "string",
+            "title": "Item Original",
+            "description": "Item name as the user said/wrote it, e.g. ಸರಪಳಿ.",
+            "nullable": true
+          },
+          "gold_weight_g": {
+            "type": "string",
+            "title": "Gold Weight G",
+            "description": "Gold issued in grams as a string with up to 3 decimals, e.g. '30.000'."
+          },
+          "purity": {
+            "type": "string",
+            "enum": [
+              "18K",
+              "22K",
+              "24K"
+            ],
+            "title": "Purity"
+          },
+          "agreed_wastage_pct": {
+            "type": "string",
+            "title": "Agreed Wastage Pct",
+            "description": "Agreed wastage percent as a string, e.g. '4'."
+          },
+          "due_date": {
+            "type": "string",
+            "title": "Due Date",
+            "description": "ISO date, e.g. 2026-12-18."
+          },
+          "order_type": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "wedding"
+            ],
+            "title": "Order Type"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "description": "Must be true: the user replied YES to the read-back."
+          },
+          "confirmed_by": {
+            "type": "string",
+            "title": "Confirmed By",
+            "description": "User ID of the person who replied YES."
+          },
+          "corrects_order_id": {
+            "type": "string",
+            "title": "Corrects Order Id",
+            "description": "If this entry corrects an earlier order, its ID.",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "jeweller_id",
+          "karigar_id",
+          "item",
+          "gold_weight_g",
+          "purity",
+          "agreed_wastage_pct",
+          "due_date",
+          "order_type",
+          "confirmed",
+          "confirmed_by"
+        ],
+        "title": "CreateIssueIn"
+      },
+      "GetOrderIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "requesting_user_id": {
+            "type": "string",
+            "title": "Requesting User Id",
+            "description": "Who is asking. Must be the order's jeweller or karigar."
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "requesting_user_id"
+        ],
+        "title": "GetOrderIn"
+      },
+      "ReturnIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "returned_g": {
+            "type": "string",
+            "title": "Returned G",
+            "description": "Returned weight exactly as confirmed, e.g. '28.765'."
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "description": "Must be true: the user replied YES to the read-back."
+          },
+          "confirmed_by": {
+            "type": "string",
+            "title": "Confirmed By",
+            "description": "User ID of the person who replied YES."
+          },
+          "tolerance_g": {
+            "type": "string",
+            "title": "Tolerance G",
+            "default": "0.020"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "returned_g",
+          "confirmed",
+          "confirmed_by"
+        ],
+        "title": "ReturnIn"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://loop-christine-iii-outlets.trycloudflare.com"
+    }
+  ]
+}

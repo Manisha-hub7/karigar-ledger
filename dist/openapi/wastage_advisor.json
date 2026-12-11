@@ -1,0 +1,153 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Karigar Ledger - Wastage Advisor tools",
+    "description": "Deterministic tools for the Karigar Ledger multi-agent system. All weights are strings in grams with up to 3 decimals.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tools/get_order": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Read one order with its history. Only the order's jeweller or karigar may read it.",
+        "description": "Read one order with its history. Only the order's jeweller or karigar may read it.",
+        "operationId": "get_order",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetOrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/get_wastage_range": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Typical wastage range for a design type from history, with record count; optional classification of a claimed %.",
+        "description": "Typical wastage range for a design type from history, with record count; optional classification of a claimed %.",
+        "operationId": "get_wastage_range",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WastageIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetOrderIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "requesting_user_id": {
+            "type": "string",
+            "title": "Requesting User Id",
+            "description": "Who is asking. Must be the order's jeweller or karigar."
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "requesting_user_id"
+        ],
+        "title": "GetOrderIn"
+      },
+      "WastageIn": {
+        "properties": {
+          "design_type": {
+            "type": "string",
+            "title": "Design Type",
+            "description": "e.g. chain, bangle, ring, haaram, kundan_necklace, jhumka, kasu_mala."
+          },
+          "requesting_user_id": {
+            "type": "string",
+            "title": "Requesting User Id",
+            "description": "User ID of a registered jeweller or karigar, e.g. J001 or K001."
+          },
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id",
+            "nullable": true
+          },
+          "claimed_pct": {
+            "type": "string",
+            "title": "Claimed Pct",
+            "description": "The wastage % to classify against the range, as a string.",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "design_type",
+          "requesting_user_id"
+        ],
+        "title": "WastageIn"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://loop-christine-iii-outlets.trycloudflare.com"
+    }
+  ]
+}

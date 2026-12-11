@@ -1,0 +1,156 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Karigar Ledger - Karigar Ledger Manager tools",
+    "description": "Deterministic tools for the Karigar Ledger multi-agent system. All weights are strings in grams with up to 3 decimals.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tools/get_order": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Read one order with its history. Only the order's jeweller or karigar may read it.",
+        "description": "Read one order with its history. Only the order's jeweller or karigar may read it.",
+        "operationId": "get_order",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetOrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/update_order_state": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Move an order to IN_PROGRESS, DISPUTED or CANCELLED where the state machine allows.",
+        "description": "Move an order to IN_PROGRESS, DISPUTED or CANCELLED where the state machine allows.",
+        "operationId": "update_order_state",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetOrderIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "requesting_user_id": {
+            "type": "string",
+            "title": "Requesting User Id",
+            "description": "Who is asking. Must be the order's jeweller or karigar."
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "requesting_user_id"
+        ],
+        "title": "GetOrderIn"
+      },
+      "StateIn": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "new_state": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "DISPUTED",
+              "CANCELLED"
+            ],
+            "title": "New State"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor",
+            "description": "User ID asking for the change; must be a party to the order."
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "new_state",
+          "actor"
+        ],
+        "title": "StateIn"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://loop-christine-iii-outlets.trycloudflare.com"
+    }
+  ]
+}

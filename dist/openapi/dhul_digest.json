@@ -1,0 +1,172 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Karigar Ledger - Dhul & Digest tools",
+    "description": "Deterministic tools for the Karigar Ledger multi-agent system. All weights are strings in grams with up to 3 decimals.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tools/log_dhul": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Log a confirmed dhul (dust/filings/acid wash) batch entry. Never added to an order balance.",
+        "description": "Log a confirmed dhul (dust/filings/acid wash) batch entry. Never added to an order balance.",
+        "operationId": "log_dhul",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DhulIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/get_weekly_digest": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Numbers for one user's weekly digest: deliveries, deficits/surpluses in mg, pending ₹, due soon, dhul.",
+        "description": "Numbers for one user's weekly digest: deliveries, deficits/surpluses in mg, pending ₹, due soon, dhul.",
+        "operationId": "get_weekly_digest",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "X-Api-Key",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DigestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DhulIn": {
+        "properties": {
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id"
+          },
+          "weight_g": {
+            "type": "string",
+            "title": "Weight G",
+            "description": "Weight in grams as a string, up to 3 decimals."
+          },
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "description": "ISO date."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "dust",
+              "filings",
+              "acid_wash"
+            ],
+            "title": "Type"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          },
+          "confirmed_by": {
+            "type": "string",
+            "title": "Confirmed By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "karigar_id",
+          "weight_g",
+          "date",
+          "type",
+          "confirmed",
+          "confirmed_by"
+        ],
+        "title": "DhulIn"
+      },
+      "DigestIn": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "User ID of a registered jeweller or karigar, e.g. J001 or K001."
+          },
+          "week_ending": {
+            "type": "string",
+            "title": "Week Ending",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "title": "DigestIn"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://loop-christine-iii-outlets.trycloudflare.com"
+    }
+  ]
+}
