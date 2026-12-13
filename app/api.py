@@ -60,6 +60,9 @@ class CreateIssueIn(BaseModel):
     confirmed: bool = Field(description="Must be true: the user replied YES to the read-back.")
     confirmed_by: str = Field(description="User ID of the person who replied YES.")
     corrects_order_id: Optional[str] = Field(None, description="If this entry corrects an earlier order, its ID.")
+    tolerance_g: Optional[str] = Field(None, description=(
+        "Scale tolerance for this order in grams, e.g. '0.050'. Leave out unless the user gave one; "
+        "the default is '0.020'. Fixed for the life of the order."))
 
 
 class AcceptIn(BaseModel):
@@ -92,7 +95,6 @@ class ReturnIn(BaseModel):
     returned_g: str = Field(description="Returned weight exactly as confirmed, e.g. '28.765'.")
     confirmed: bool = Field(description="Must be true: the user replied YES to the read-back.")
     confirmed_by: str = Field(description="User ID of the person who replied YES.")
-    tolerance_g: str = core.DEFAULT_TOLERANCE_G
 
 
 class UploadBillIn(BaseModel):
@@ -348,7 +350,7 @@ def create_app(ledger: Ledger | None = None) -> FastAPI:
 
     @tool("record_return", "Record a confirmed return weight for an order, compute the balance and set the order to RETURNED.")
     def record_return(body: ReturnIn):
-        return run(L.record_return, body.order_id, body.returned_g, body.confirmed, body.confirmed_by, body.tolerance_g)
+        return run(L.record_return, body.order_id, body.returned_g, body.confirmed, body.confirmed_by)
 
     @tool("get_wastage_range", "Typical wastage range for a design type from history, with record count; optional classification of a claimed %.")
     def get_wastage_range(body: WastageIn):

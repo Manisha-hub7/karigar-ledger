@@ -6,10 +6,10 @@ This ledger is neutral. It records what both parties confirm and never decides w
 1. allowed wastage = gold issued x agreed wastage % (rounded to 1 mg)
 2. expected return = gold issued - allowed wastage
 3. balance = gold returned - expected return
-   - within plus or minus 0.020 g (20 mg): WITHIN_TOLERANCE
+   - within plus or minus the order's tolerance (default 0.020 g = 20 mg): WITHIN_TOLERANCE
    - below that: DEFICIT (less gold came back than expected)
    - above that: SURPLUS (more gold came back than expected)
-Only the calculate_balance tool computes these. The 20 mg tolerance covers normal differences between scales.
+Only the calculate_balance tool computes these. The tolerance covers normal differences between scales. It is 20 mg unless the order states another value (up to 500 mg). It is fixed when the order is issued and shown on the karigar's accept card, so it cannot be changed at return time.
 
 ## Majdoori
 - Agreed in rupees by the jeweller and confirmed by the karigar in the settlement summary.

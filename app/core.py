@@ -13,6 +13,7 @@ from urllib.parse import quote
 MG = Decimal("0.001")
 PAISA = Decimal("0.01")
 DEFAULT_TOLERANCE_G = "0.020"
+MAX_TOLERANCE_G = Decimal("0.500")  # an order may agree a tolerance up to 500 mg
 
 
 class LedgerInputError(ValueError):

@@ -1187,6 +1187,12 @@
             "title": "Corrects Order Id",
             "description": "If this entry corrects an earlier order, its ID.",
             "nullable": true
+          },
+          "tolerance_g": {
+            "type": "string",
+            "title": "Tolerance G",
+            "description": "Scale tolerance for this order in grams, e.g. '0.050'. Leave out unless the user gave one; the default is '0.020'. Fixed for the life of the order.",
+            "nullable": true
           }
         },
         "type": "object",
@@ -1453,11 +1459,6 @@
             "type": "string",
             "title": "Confirmed By",
             "description": "User ID of the person who replied YES."
-          },
-          "tolerance_g": {
-            "type": "string",
-            "title": "Tolerance G",
-            "default": "0.020"
           }
         },
         "type": "object",

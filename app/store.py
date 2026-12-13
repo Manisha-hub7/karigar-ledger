@@ -57,7 +57,8 @@ CREATE TABLE IF NOT EXISTS orders (
   agreed_wastage_pct TEXT NOT NULL, due_date TEXT NOT NULL, order_type TEXT NOT NULL,
   state TEXT NOT NULL, created_at TEXT NOT NULL, created_by TEXT NOT NULL,
   accepted_at TEXT, returned_g TEXT, returned_at TEXT, balance_json TEXT,
-  dispute_lost_by TEXT, settled_at TEXT, paid_at TEXT, corrects_order_id TEXT);
+  dispute_lost_by TEXT, settled_at TEXT, paid_at TEXT, corrects_order_id TEXT,
+  tolerance_g TEXT NOT NULL DEFAULT '0.020');
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT, at TEXT NOT NULL, actor TEXT,
   kind TEXT NOT NULL, payload_json TEXT NOT NULL);
@@ -117,6 +118,10 @@ class Ledger:
         self.db = sqlite3.connect(str(db_path), check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        cols = {r["name"] for r in self.db.execute("PRAGMA table_info(orders)")}
+        if "tolerance_g" not in cols:  # databases made before tolerance was stored per order
+            self.db.execute("ALTER TABLE orders ADD COLUMN tolerance_g TEXT NOT NULL DEFAULT '0.020'")
+            self.db.commit()
         self.wastage_csv = Path(wastage_csv) if wastage_csv else None
 
     # ------------------------------------------------------------------ helpers
@@ -231,7 +236,7 @@ class Ledger:
     # ------------------------------------------------------------------ orders
     def create_job_issue(self, *, jeweller_id, karigar_id, item, gold_weight_g, purity, agreed_wastage_pct,
                          due_date, order_type, confirmed, confirmed_by, item_original=None,
-                         corrects_order_id=None) -> dict:
+                         corrects_order_id=None, tolerance_g=None) -> dict:
         self._require_confirmed(confirmed, confirmed_by)
         j = self._user(jeweller_id, "jeweller")
         k = self._user(karigar_id, "karigar")
@@ -251,22 +256,25 @@ class Ledger:
         if order_type not in ("normal", "wedding"):
             raise LedgerInputError("bad_order_type", "order_type must be normal or wedding.")
         due = parse_date("due_date", due_date)
+        tol = parse_weight("tolerance_g", tolerance_g if tolerance_g not in (None, "") else core.DEFAULT_TOLERANCE_G)
+        if tol > core.MAX_TOLERANCE_G:
+            raise LedgerInputError("out_of_range", f"tolerance_g must be between 0.000 and {g3(core.MAX_TOLERANCE_G)} g.")
         if corrects_order_id:
             self._order(corrects_order_id)
         oid = "KL-" + uuid.uuid4().hex[:6].upper()
         at = now_iso()
         self.db.execute(
             "INSERT INTO orders (order_id, jeweller_id, karigar_id, item, item_original, gold_weight_g, purity, "
-            "agreed_wastage_pct, due_date, order_type, state, created_at, created_by, corrects_order_id) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "agreed_wastage_pct, due_date, order_type, state, created_at, created_by, corrects_order_id, tolerance_g) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (oid, jeweller_id, karigar_id, item, item_original, g3(w), purity, str(pct), due.isoformat(),
-             order_type, "DRAFT", at, confirmed_by, corrects_order_id),
+             order_type, "DRAFT", at, confirmed_by, corrects_order_id, g3(tol)),
         )
         self._event(oid, confirmed_by, "issue_created",
                     {"gold_weight_g": g3(w), "purity": purity, "agreed_wastage_pct": str(pct),
-                     "due_date": due.isoformat(), "corrects_order_id": corrects_order_id})
+                     "due_date": due.isoformat(), "tolerance_g": g3(tol), "corrects_order_id": corrects_order_id})
         self.db.commit()
-        accept_card = (f"Order {oid}: {item}, {g3(w)} g {purity}, wastage {pct}%, due {due.isoformat()}. "
+        accept_card = (f"Order {oid}: {item}, {g3(w)} g {purity}, wastage {pct}%, tolerance {g3(tol)} g, due {due.isoformat()}. "
                        f"Reply ACCEPT or DISPUTE.")
         return {"order_id": oid, "state": "DRAFT", "created_at": at, "accept_card": accept_card,
                 "send_accept_card_to": karigar_id, "karigar_language": k["language"], "jeweller_name": j["name"]}
@@ -319,13 +327,14 @@ class Ledger:
         return {"order_id": order_id, "from": o["state"], "state": new_state}
 
     # ------------------------------------------------------------------ returns
-    def record_return(self, order_id, returned_g, confirmed, confirmed_by, tolerance_g=core.DEFAULT_TOLERANCE_G) -> dict:
+    def record_return(self, order_id, returned_g, confirmed, confirmed_by) -> dict:
         self._require_confirmed(confirmed, confirmed_by)
         o = self._order(order_id)
         self._party_role(o, confirmed_by)
         if o["state"] not in ("ISSUED", "IN_PROGRESS", "RETURNED", "DISPUTED"):
             raise LedgerInputError("bad_state", f"Cannot record a return while the order is {o['state']}.")
-        result = core.calculate_balance(o["gold_weight_g"], returned_g, o["agreed_wastage_pct"], tolerance_g)
+        # The tolerance was fixed when the order was issued and accepted; nobody can change it at return time.
+        result = core.calculate_balance(o["gold_weight_g"], returned_g, o["agreed_wastage_pct"], o["tolerance_g"])
         at = now_iso()
         if o["state"] == "ISSUED":  # never skip a state: pass through IN_PROGRESS explicitly
             self._set_state(order_id, "ISSUED", "IN_PROGRESS", confirmed_by, "return received without milestone")

@@ -99,6 +99,27 @@ def test_03_return_28_765_gives_35mg_deficit(client):
     assert history == ["ISSUED", "IN_PROGRESS", "RETURNED"]  # no state skipped
 
 
+def test_03_tolerance_is_set_per_order_and_fixed_at_issue(client):
+    # Default: 20 mg. A 15 mg shortfall is within tolerance.
+    d = new_order(client)
+    assert "tolerance 0.020 g" in d["accept_card"]
+    ok(client, "accept_order", order_id=d["order_id"], karigar_id="K001", decision="ACCEPT")
+    r = ok(client, "record_return", order_id=d["order_id"], returned_g="28.785", confirmed=True, confirmed_by="J001")
+    assert (r["tolerance_g"], r["status"]) == ("0.020", "WITHIN_TOLERANCE")
+    # Agreed 50 mg on the order: the same 35 mg shortfall that is a DEFICIT by default is now within tolerance.
+    d = new_order(client, tolerance_g="0.050")
+    assert "tolerance 0.050 g" in d["accept_card"]
+    ok(client, "accept_order", order_id=d["order_id"], karigar_id="K001", decision="ACCEPT")
+    # A tolerance sent at return time is ignored: only the one agreed at issue counts.
+    r = ok(client, "record_return", order_id=d["order_id"], returned_g="28.765", confirmed=True,
+           confirmed_by="K001", tolerance_g="0.000")
+    assert (r["tolerance_g"], r["status"], r["balance_signed_g"]) == ("0.050", "WITHIN_TOLERANCE", "-0.035")
+    assert ok(client, "get_order", order_id=d["order_id"], requesting_user_id="J001")["tolerance_g"] == "0.050"
+    assert err(client, "create_job_issue", jeweller_id="J001", karigar_id="K001", item="chain",
+               gold_weight_g="30.000", purity="22K", agreed_wastage_pct="4", due_date="2026-12-18",
+               order_type="normal", confirmed=True, confirmed_by="J001", tolerance_g="0.600") == "out_of_range"
+
+
 def test_06_same_bill_twice_is_duplicate(client):
     img = base64.b64encode(b"\xff\xd8fake-jpeg").decode()
     first = ok(client, "upload_bill", uploaded_by="J001", image_base64=img, extracted_fields={"gold_weight_g": "30.000"},
