@@ -55,20 +55,23 @@ In the table, replace **KL-XXXXXX** with the order ID the Manager gives you in m
 
 | # | Type this | What should happen |
 |---|---|---|
-| 0 | `I am jeweller J001. Issue 30 grams of 22K gold to karigar K001 for a chain, agreed wastage 4%, due in 7 days.` then `YES` (and `Normal order` if it asks) | Read-back, then a new order **KL-……** in DRAFT. |
+| 0 | `I am jeweller J001. Issue 30 grams of 22K gold to karigar K001 for a chain, agreed wastage 4%, due in 7 days, normal order.` then `YES` (if it asks for the date, give it as `2026-12-20`) | One read-back, then a new order **KL-……** in DRAFT, with an accept card for K001 in Kannada. |
 | 1 | `I am karigar K001. ACCEPT order KL-XXXXXX.` | The order becomes ISSUED. |
 | 2 | `I am karigar K001. I returned 28.765 g for order KL-XXXXXX.` then `YES` | Read-back, then the order is RETURNED with a **35 mg deficit** and the formula shown. |
 | 3 | `I am jeweller J001. Is 4% wastage normal for a chain?` | A typical range, ending with "Advisory only…". |
 | 4 | `I am jeweller J001. Which of my orders are due soon?` | A list of open orders with days left. |
 | 5 | `I am jeweller J001. Settle order KL-XXXXXX with majdoori 2500 rupees.` | Settlement summary version 1, asking both sides for YES. |
 | 6 | `I am jeweller J001. YES to summary 1 for KL-XXXXXX.` | J001's vote is recorded. |
-| 7 | `I am karigar K001. YES to summary 1 for KL-XXXXXX.` | The order is SETTLED, a UPI link is given to J001, and the trust score is updated. |
+| 7 | `I am karigar K001. YES to summary 1 for KL-XXXXXX.` | The order is SETTLED and K001's trust score is given. The UPI link is kept for J001 (next step). |
+| 7b | `I am jeweller J001. Order KL-XXXXXX is SETTLED. Please generate my UPI payment link for it.` | A line starting "To J001:" with the `upi://pay?...` link for ₹2500.00. |
 | 8 | `I am karigar K001. Log 0.120 g dust today.` then `YES` | The dhul entry is logged (kept apart from orders). |
 | 9 | `I am jeweller J001. Give me my weekly digest.` | A summary of the week's numbers. |
 
 **Photos:** click the paperclip in the Playground and attach a photo of a scale display or a handwritten slip to try Scale Reader and Bill Reader.
 
 **Voice notes:** these need an OpenAI API key on the tool server. Ask Claude if you want this.
+
+Every answer should be plain sentences. The last line may show a short status in square brackets, such as `[status: ok; order: KL-……; next: none]`; that is normal.
 
 If an answer looks wrong, note the message number and what it said, and ask Claude.
 
