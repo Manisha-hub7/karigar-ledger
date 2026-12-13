@@ -103,13 +103,15 @@ class ReturnIn(BaseModel):
 class UploadBillIn(BaseModel):
     uploaded_by: str = UserId
     order_id: Optional[str] = None
-    image_url: Optional[str] = Field(None, description="HTTPS URL of the bill photo. Give this or image_base64.")
+    image_url: Optional[str] = Field(None, description=(
+        "HTTPS URL of the bill photo, if you have one. Leave out when the photo was only attached in chat: "
+        "the slip is then stored from extracted_fields and checked for duplicates by its details."))
     image_base64: Optional[str] = None
     image_format: str = Field("jpg", description="jpg, png or webp.")
     bill_type: Literal["issue_slip", "return_slip", "majdoori_bill", "invoice", "unknown"] = "unknown"
     extracted_fields: dict = Field(default_factory=dict, description=(
         "Fields you read from the image, exactly as written. Use null for unreadable or altered fields. "
-        "Keys: item, item_original, gold_weight_g, issued_g, returned_g, purity, wastage_pct, total_inr, "
+        "Keys: item, item_original, karigar_id, order_ref, gold_weight_g, issued_g, returned_g, purity, wastage_pct, total_inr, "
         "line_items [{description, amount_inr}], date (ISO)."))
     field_confidence: dict = Field(default_factory=dict, description="Confidence 0-1 per field key.")
     image_issues: list[str] = Field(default_factory=list)
@@ -347,10 +349,10 @@ def create_app(ledger: Ledger | None = None) -> FastAPI:
         except LedgerInputError as e:
             return fail(e.code, e.message)
 
-    @tool("upload_bill", "Store a bill/slip photo (duplicate check by SHA-256) with the fields read from it; returns validation problems.")
+    @tool("upload_bill", "Store a bill/slip with the fields read from it (image optional). Flags duplicates; returns validation problems.")
     def upload_bill(body: UploadBillIn):
         try:
-            img = get_file(body.image_url, body.image_base64, "image")
+            img = get_file(body.image_url, body.image_base64, "image") if (body.image_url or body.image_base64) else None
             return ok(L.upload_bill(img, "." + body.image_format.lower().lstrip("."), body.order_id, body.uploaded_by,
                                     body.bill_type, body.extracted_fields, body.field_confidence, body.image_issues))
         except LedgerInputError as e:

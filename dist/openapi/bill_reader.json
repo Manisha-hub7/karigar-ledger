@@ -11,8 +11,8 @@
         "tags": [
           "tools"
         ],
-        "summary": "Store a bill/slip photo (duplicate check by SHA-256) with the fields read from it; returns validation problems.",
-        "description": "Store a bill/slip photo (duplicate check by SHA-256) with the fields read from it; returns validation problems.",
+        "summary": "Store a bill/slip with the fields read from it (image optional). Flags duplicates; returns validation problems.",
+        "description": "Store a bill/slip with the fields read from it (image optional). Flags duplicates; returns validation problems.",
         "operationId": "upload_bill",
         "parameters": [
           {
@@ -194,7 +194,7 @@
           "image_url": {
             "type": "string",
             "title": "Image Url",
-            "description": "HTTPS URL of the bill photo. Give this or image_base64.",
+            "description": "HTTPS URL of the bill photo, if you have one. Leave out when the photo was only attached in chat: the slip is then stored from extracted_fields and checked for duplicates by its details.",
             "nullable": true
           },
           "image_base64": {
@@ -224,7 +224,7 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Extracted Fields",
-            "description": "Fields you read from the image, exactly as written. Use null for unreadable or altered fields. Keys: item, item_original, gold_weight_g, issued_g, returned_g, purity, wastage_pct, total_inr, line_items [{description, amount_inr}], date (ISO)."
+            "description": "Fields you read from the image, exactly as written. Use null for unreadable or altered fields. Keys: item, item_original, karigar_id, order_ref, gold_weight_g, issued_g, returned_g, purity, wastage_pct, total_inr, line_items [{description, amount_inr}], date (ISO)."
           },
           "field_confidence": {
             "additionalProperties": true,

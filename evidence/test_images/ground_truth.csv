@@ -1,0 +1,14 @@
+file,kind,truth,condition,notes,bytes
+img_01.jpg,scale,23.990,clear,,33137
+img_02.jpg,scale,4.215,clear,,30778
+img_03.jpg,scale,28.765,clear,,32008
+img_04.jpg,scale,19.380,clear,,32416
+img_05.jpg,scale,12.006,clear,,33410
+img_06.jpg,scale,31.470,clear (slight softness),,24094
+img_07.jpg,scale,8.105,poor: blurry,,19779
+img_08.jpg,scale,15.640,poor: glare over the last digits,,31626
+img_09.jpg,scale,26.083,poor: steep angle,,35790
+img_10.jpg,slip,"issue slip: 30.000 g, 22K, chain, K001, 4%, 2026-12-13, due 2026-12-18","clear, Kannada + English",,72701
+img_11.jpg,slip,"issue slip: 20.000 g, 22K, bangle, K002, 3%, 2026-12-14","clear, mostly Kannada",,63408
+img_12.jpg,slip,"return slip: 28.765 g, 22K, K001, 2026-12-15","clear, mostly English",,62899
+img_13.jpg,slip,"issue slip: 30.000 g written, one 0 overwritten with 5 (true value uncertain)",overwritten digit in the gold weight,,65887

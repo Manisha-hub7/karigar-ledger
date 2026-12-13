@@ -353,32 +353,61 @@ class Ledger:
         return {"order_id": order_id, "item": o["item"], "state": "RETURNED", "recorded_at": at, **result}
 
     # ------------------------------------------------------------------ bills
-    def upload_bill(self, image: bytes, ext: str, order_id, uploaded_by, bill_type, extracted_fields: dict,
+    def upload_bill(self, image: bytes | None, ext: str, order_id, uploaded_by, bill_type, extracted_fields: dict,
                     field_confidence: dict, image_issues: list) -> dict:
+        """Store a slip with the fields read from it.
+
+        With the image bytes, duplicates are found by the image's SHA-256. Chat platforms such as Lyzr do not pass
+        attachments to tools, so the image may be missing: then the slip is stored from its read fields alone and a
+        slip with exactly the same fields is reported as a possible duplicate (a human decides).
+        """
         self._user(uploaded_by)
         if order_id:
             self._party_role(self._order(order_id), uploaded_by)
-        sha = hashlib.sha256(image).hexdigest()
+        fields = extracted_fields or {}
+        if image:
+            sha = hashlib.sha256(image).hexdigest()
+            basis = "image"
+        else:
+            sha = "fields:" + self._fields_fingerprint(bill_type, fields)
+            basis = "fields"
         dup = self.db.execute("SELECT bill_id, order_id, uploaded_by, at FROM bills WHERE sha256=?", (sha,)).fetchone()
         if dup:
-            return {"status": "duplicate", "sha256": sha, "earlier_record": dict(dup)}
-        _, path = self._store_blob(image, "bills", ext)
-        problems = self._validate_bill(extracted_fields or {})
+            status = "duplicate" if basis == "image" else "possible_duplicate"
+            msg = ("This exact image was already submitted." if basis == "image" else
+                   "A slip with exactly the same details was already submitted. Ask the user whether this is the same "
+                   "slip again; record nothing new unless they say it is a different slip.")
+            return {"status": status, "match_basis": basis, "message": msg, "earlier_record": dict(dup)}
+        path = self._store_blob(image, "bills", ext)[1] if image else ""
+        problems = self._validate_bill(fields)
         low = sorted(k for k, c in (field_confidence or {}).items() if c is None or float(c) < 0.90)
-        unreadable = sorted(k for k, v in (extracted_fields or {}).items() if v is None)
+        unreadable = sorted(k for k, v in fields.items() if v is None)
         bid = "BILL-" + uuid.uuid4().hex[:8].upper()
         validation = {"validation_problems": problems, "low_confidence_fields": low,
                       "unreadable_fields": unreadable, "image_issues": image_issues or []}
         self.db.execute(
             "INSERT INTO bills (bill_id, order_id, uploaded_by, sha256, path, bill_type, extracted_json, "
             "validation_json, at) VALUES (?,?,?,?,?,?,?,?,?)",
-            (bid, order_id, uploaded_by, sha, path, bill_type, json.dumps(extracted_fields, ensure_ascii=False),
+            (bid, order_id, uploaded_by, sha, path, bill_type, json.dumps(fields, ensure_ascii=False),
              json.dumps(validation), now_iso()),
         )
-        self._event(order_id, uploaded_by, "bill_uploaded", {"bill_id": bid, "sha256": sha})
+        self._event(order_id, uploaded_by, "bill_uploaded", {"bill_id": bid, "sha256": sha, "image_stored": bool(image)})
         self.db.commit()
         needs = bool(problems or low or unreadable or image_issues)
-        return {"status": "stored", "bill_id": bid, "sha256": sha, "needs_human_confirmation": needs, **validation}
+        return {"status": "stored", "bill_id": bid, "sha256": sha, "image_stored": bool(image),
+                "duplicate_check": basis, "needs_human_confirmation": needs, **validation}
+
+    @staticmethod
+    def _fields_fingerprint(bill_type, fields: dict) -> str:
+        """Same slip read twice -> same fingerprint: values trimmed, case-folded, spaces collapsed, nulls kept."""
+        def norm(v):
+            if isinstance(v, dict):
+                return {k: norm(v[k]) for k in sorted(v)}
+            if isinstance(v, list):
+                return [norm(x) for x in v]
+            return None if v is None else " ".join(str(v).split()).casefold()
+        blob = json.dumps({"bill_type": norm(bill_type), "fields": norm(fields)}, sort_keys=True, ensure_ascii=False)
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
     @staticmethod
     def _validate_bill(f: dict) -> list[str]:

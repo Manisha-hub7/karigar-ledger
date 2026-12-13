@@ -144,6 +144,22 @@ def test_06_same_bill_twice_is_duplicate(client):
     assert second["status"] == "duplicate" and second["earlier_record"]["bill_id"] == first["bill_id"]
 
 
+def test_06_slip_without_image_is_stored_and_same_details_flag_possible_duplicate(client):
+    # Lyzr does not pass chat attachments to tools: the slip arrives as fields only.
+    fields = {"item": "chain", "item_original": "ಸರಪಳಿ", "karigar_id": "K001", "gold_weight_g": "30.000",
+              "purity": "22K", "wastage_pct": "4", "date": "2026-12-13"}
+    first = ok(client, "upload_bill", uploaded_by="J001", bill_type="issue_slip", extracted_fields=fields)
+    assert first["status"] == "stored" and first["image_stored"] is False and first["duplicate_check"] == "fields"
+    # The same slip photographed again: same details (spacing and case do not matter) -> possible duplicate.
+    again = dict(fields, item=" Chain ")
+    second = ok(client, "upload_bill", uploaded_by="J001", bill_type="issue_slip", extracted_fields=again)
+    assert second["status"] == "possible_duplicate" and second["earlier_record"]["bill_id"] == first["bill_id"]
+    # A different slip (another weight) is stored normally.
+    other = ok(client, "upload_bill", uploaded_by="J001", bill_type="issue_slip",
+               extracted_fields=dict(fields, gold_weight_g="20.000"))
+    assert other["status"] == "stored" and other["bill_id"] != first["bill_id"]
+
+
 def test_05_altered_digit_null_field_needs_confirmation(client):
     img = base64.b64encode(b"slip-with-overwrite").decode()
     r = ok(client, "upload_bill", uploaded_by="J001", image_base64=img,
