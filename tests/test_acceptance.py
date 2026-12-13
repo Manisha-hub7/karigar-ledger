@@ -150,6 +150,17 @@ def test_08_one_yes_is_not_enough(client):
     assert ts["share_with"] == "K001" and ts["trust_score"] == 98  # 100 - 1 deficit x 3 + 1 completed
 
 
+def test_08_dispute_outcome_none_is_ignored_when_not_disputed(client):
+    # Lyzr's Settlement Agent sent dispute_outcome="none" for a plain RETURNED order and was refused.
+    oid = returned_order(client)
+    p = ok(client, "propose_settlement", order_id=oid, majdoori_inr="2500", proposed_by="J001",
+           dispute_outcome="none")
+    assert "Dispute outcome" not in p["summary_text"]
+    # Blaming a party still needs a real dispute.
+    assert err(client, "propose_settlement", order_id=oid, majdoori_inr="2500", proposed_by="J001",
+               dispute_outcome="karigar") == "bad_state"
+
+
 def test_08_changed_numbers_restart_approvals(client):
     oid = returned_order(client)
     v1 = ok(client, "propose_settlement", order_id=oid, majdoori_inr="2500", proposed_by="J001")["summary_version"]

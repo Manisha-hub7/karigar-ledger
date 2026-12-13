@@ -577,6 +577,10 @@ class Ledger:
         o = self._order(order_id)
         if dispute_outcome not in (None, "", "karigar", "jeweller", "none"):
             raise LedgerInputError("bad_value", "dispute_outcome must be karigar, jeweller or none.")
+        if o["state"] != "DISPUTED" and dispute_outcome in ("", "none"):
+            # Agents often fill the optional field with "none". With no dispute, "no fault" is already
+            # the default, so treat it as absent. Naming a party is still refused below.
+            dispute_outcome = None
         if dispute_outcome and o["state"] != "DISPUTED":
             raise LedgerInputError("bad_state", "dispute_outcome is only for an order that is DISPUTED.")
         if proposed_by != o["jeweller_id"]:

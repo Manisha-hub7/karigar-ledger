@@ -1398,7 +1398,7 @@
               "none"
             ],
             "title": "Dispute Outcome",
-            "description": "Only when the order is DISPUTED, exactly as both parties agreed: whose position was not upheld.",
+            "description": "Leave out unless the order is DISPUTED. Then give exactly what both parties agreed: whose position was not upheld, or 'none'.",
             "nullable": true
           }
         },

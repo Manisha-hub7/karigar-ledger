@@ -150,7 +150,8 @@ class ProposeIn(BaseModel):
     majdoori_inr: str = Field(description="Final majdoori in rupees as confirmed by the jeweller, e.g. '2500'.")
     proposed_by: str = Field(description="The jeweller's user ID.")
     dispute_outcome: Optional[Literal["karigar", "jeweller", "none"]] = Field(
-        None, description="Only when the order is DISPUTED, exactly as both parties agreed: whose position was not upheld.")
+        None, description="Leave out unless the order is DISPUTED. Then give exactly what both parties agreed: "
+                          "whose position was not upheld, or 'none'.")
 
 
 class VoteIn(BaseModel):
