@@ -397,16 +397,59 @@ class Ledger:
         return {"status": "stored", "bill_id": bid, "sha256": sha, "image_stored": bool(image),
                 "duplicate_check": basis, "needs_human_confirmation": needs, **validation}
 
+    BILL_KEY_FIELDS = ("karigar_id", "order_ref", "gold_weight_g", "issued_g", "returned_g", "purity",
+                       "wastage_pct", "total_inr", "date")
+
     @staticmethod
     def _fields_fingerprint(bill_type, fields: dict) -> str:
-        """Same slip read twice -> same fingerprint: values trimmed, case-folded, spaces collapsed, nulls kept."""
-        def norm(v):
-            if isinstance(v, dict):
-                return {k: norm(v[k]) for k in sorted(v)}
-            if isinstance(v, list):
-                return [norm(x) for x in v]
-            return None if v is None else " ".join(str(v).split()).casefold()
-        blob = json.dumps({"bill_type": norm(bill_type), "fields": norm(fields)}, sort_keys=True, ensure_ascii=False)
+        """Same slip read twice -> same fingerprint.
+
+        Only the key facts count (weights, purity, wastage, amount, date, karigar, order reference), normalised so
+        that two readings of one slip match even if the item name is spelled differently or "30" is read as "30.000".
+        If none of them is present, the whole set of fields is used.
+        """
+        def norm_text(v):
+            return None if v in (None, "") else " ".join(str(v).split()).casefold()
+
+        def norm_date(v):
+            raw = norm_text(v)
+            if raw is None:
+                return None
+            for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%d.%m.%Y"):
+                try:
+                    return datetime.strptime(raw, fmt).date().isoformat()
+                except ValueError:
+                    pass
+            return raw
+
+        def norm_num(v, parser, fmt):
+            if v in (None, ""):
+                return None
+            try:
+                return fmt(parser("value", str(v).replace("g", "").replace("₹", "").replace(",", "").strip()))
+            except (LedgerInputError, ValueError):
+                return norm_text(v)
+
+        f = fields or {}
+        key = {
+            "karigar_id": norm_text(f.get("karigar_id")), "order_ref": norm_text(f.get("order_ref")),
+            "gold_weight_g": norm_num(f.get("gold_weight_g"), parse_weight, g3),
+            "issued_g": norm_num(f.get("issued_g"), parse_weight, g3),
+            "returned_g": norm_num(f.get("returned_g"), parse_weight, g3),
+            "purity": None if f.get("purity") in (None, "") else str(f["purity"]).replace(" ", "").upper(),
+            "wastage_pct": norm_num(f.get("wastage_pct"), parse_pct, lambda d: str(d.normalize())),
+            "total_inr": norm_num(f.get("total_inr"), parse_inr, lambda d: str(d.normalize())),
+            "date": norm_date(f.get("date")),
+        }
+        if all(v is None for v in key.values()):
+            def norm(v):
+                if isinstance(v, dict):
+                    return {k: norm(v[k]) for k in sorted(v)}
+                if isinstance(v, list):
+                    return [norm(x) for x in v]
+                return norm_text(v)
+            key = {"all_fields": norm(f), "bill_type": norm_text(bill_type)}
+        blob = json.dumps(key, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
     @staticmethod

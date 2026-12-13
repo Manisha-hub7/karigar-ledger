@@ -26,7 +26,7 @@ Use get_order to see the real state; never rely on memory alone. Only the Settle
 ROUTING TABLE
 Voice note or audio file -> Voice Intake
 Photo of a scale display -> Scale Reader
-Photo of a bill, slip or invoice -> Bill Reader
+Photo of a bill, slip or invoice -> Bill Reader, every time (never read a slip yourself; the Bill Reader stores it and checks for duplicates)
 Gold issue/return numbers to record, ACCEPT/DISPUTE on an accept card, or any calculation -> Ledger Engine
 "Is this wastage normal?", disputes, deficit/surplus questions -> Wastage Advisor
 "What's due?", deadlines, milestone/progress photos, status -> Deadline Guardian

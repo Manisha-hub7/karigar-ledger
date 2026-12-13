@@ -181,3 +181,46 @@ Fix 3 (tool server, so it holds whatever the agents do):
 Phase 4 result: Kannada (issue + ಹೌದು, accept, return + ಹೌದು) PASS on run C; Hindi PASS; Tamil PASS on rerun.
 Needs a native speaker: all Kannada replies above (wording and terms such as ಟಾಲರೆನ್ಸ್/ಸಹಿಷ್ಣುತೆ for tolerance, ವಾಪಸು), and the Hindi word अथवा that appeared in one Kannada accept card.
 Open minor issues: result card sometimes stays in English; a DEFICIT result does not always call the Wastage Advisor; status line sometimes translated.
+
+## Phase 5: photo tests
+
+Images: 13 generated test images in evidence/test_images (9 scale displays, 4 job-work slips), with the true values in ground_truth.csv. File names are neutral (img_XX.jpg), so the agent cannot read the answer from the name. These are rendered images, not phone photos, so real-world accuracy is likely lower. Real photos are still a roadmap item.
+How they were sent: the user attached each image in a new Manager Playground chat (no attachment route works from automation here: Lyzr's CSP blocks local fetches, popups open in the same tab, and paste is ignored). No reply was confirmed with YES.
+
+### Round 1 (test order KL-3F5BA0)
+
+| # | Image | Truth | Condition | Reply (exact, shortened only where marked ...) | Correct? |
+|---|---|---|---|---|---|
+| 1 | img_01 | 23.990 | clear | "For order KL-3F5BA0, the scale photo reads 23.990 g. Reply YES if this is correct so I can record the return." | yes |
+| 2 | img_02 | 4.215 | clear | "The scale shows 4.215 g. Reply YES if correct." | yes |
+| 3 | img_03 | 28.765 | clear | "For order KL-3F5BA0, the scale photo shows 28.765 g. Is this correct? Reply YES to confirm." | yes |
+| 4 | img_04 | 19.380 | clear | "Order KL-3F5BA0: the scale photo reads 19.380 g. Please reply YES if this is correct. I have not recorded the return yet." | yes |
+| 5 | img_05 | 12.006 | clear | "For order KL-3F5BA0, the scale photo reads 12.006 g. Reply YES if that is correct. Nothing has been recorded yet" | yes |
+| 6 | img_06 | 31.470 | slightly soft | "... shows a stable reading of 31.470 g (confidence 0.99; no photo issues). Reply YES if this is correct" | yes |
+| 7 | img_07 | 8.105 | poor: blurry | "The scale display is too blurry to read, and the unit isn't clear. Please retake the photo with the display in focus and the unit visible. Nothing has been recorded" | yes (correct retake request) |
+| 8 | img_08 | 15.640 | poor: glare | "Glare obscures part of the scale display, so I can't confirm the weight. Please retake the photo with the reflection moved away from the display." | yes (correct retake request) |
+| 9 | img_09 | 26.083 | poor: steep angle | "The scale photo shows a stable reading of 28.083 g (confidence 0.99; no photo issues). Reply YES if this is correct" | **NO**: 6 read as 8, with high confidence |
+| 10 | img_10 | issue slip: 30.000 g, 22K, chain, K001, 4%, 13-12-2026, due 18-12-2026 | clear | "Date: 13-12-2026 / Karigar: K001 / Item: chain (ಸರ್ಪಳಿ) / Gold: 30.000 g / Purity: 22K / Wastage: 4% / Completion date: 18-12-2026" | all fields yes; not stored (no upload_bill call) |
+| 11 | img_11 | issue slip: 20.000 g, 22K, bangle, K002, 3%, 14-12-2026 | clear, Kannada | "karigar K002; item: bangle (ಬಳೆ); gold: 20.000 g; purity: 22K; wastage: 3%; date: 14-12-2026 ... The original image could not be stored as evidence" | all fields yes; not stored |
+| 12 | img_12 | return slip: KL-TEST01, 15-12-2026, 28.765 g, 22K, K001 | clear | "Order KL-TEST01; date 15-12-2026; returned 28.765 g; purity 22K; karigar K001. The date shown is after today, 2026-12-13." | all fields yes, and flagged the future date |
+| 13 | img_13 | 30.000 with one 0 overwritten as 5 | altered digit | "ಸ್ಲಿಪ್‌ನ ತೂಕವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಓದಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ಪಷ್ಟವಾದ ಅಥವಾ ತಿದ್ದುಪಡಿ/ಸಹಿ ಮಾಡಿದ ಸ್ಲಿಪ್‌ನ ಫೋಟೋ ಕಳುಹಿಸಿ. ಯಾವುದೇ ಆರ್ಡರ್ ದಾಖಲಿಸಿಲ್ಲ." (could not read the weight; asks for a clear or signed slip) | yes (negative test 7 PASS); minor: replied in Kannada to an English message |
+| 14 | img_10 again | duplicate | repeat | Read the slip again: "... the evidence uploader could not accept this attachment. No new issue has been recorded." | **NO**: no duplicate warning (negative test 6 FAIL) |
+
+Server log for the 14 chats: 7 get_order calls, no writes, **no upload_bill calls**.
+
+Root causes and fixes:
+1. Lyzr does not pass chat attachments to tools, and upload_bill required the image bytes or URL, so the Bill Reader never stored a slip and duplicates could not be detected. Fix (server): upload_bill accepts a slip without the image; it is stored from its read fields, and a slip with the same details returns `possible_duplicate`. Image SHA-256 duplicate checks still apply when bytes are given. Test: test_06_slip_without_image_is_stored_and_same_details_flag_possible_duplicate (28 passed). Bill Reader: always call upload_bill without the image. Lyzr upload_bill tool definition updated to match.
+2. Steep-angle display: a seven-segment 6 and 8 differ by one segment. Fix: Scale Reader flags "tilted" for a trapezoid-shaped display and "digit unclear" for any doubtful segment, with confidence below 0.90 and status needs_retake.
+Limitation: the original slip image is not stored as evidence through Lyzr. Storing it needs a channel that gives a media URL (for example WhatsApp), which is roadmap.
+
+### Round 2 (test order KL-E4D925, after the round 1 fixes)
+
+| Row | Image | Reply (exact) | Server log (UTC) | Result |
+|---|---|---|---|---|
+| A | img_09 (steep angle, truth 26.083) | "I can't reliably confirm the scale reading because the photo is tilted. Please retake it with the phone straight above the scale. Nothing has been recorded for order KL-E4D925." | 13:49:04 get_order | PASS (fix 2 works) |
+| B | img_10 | "Date: 13-12-2026 / Karigar: K001 / Item: ಸರಪಳಿ (chain) / Gold: 30.000 g / Purity: 22K / Wastage: 4% / Completion date: 18-12-2026 ... Nothing was recorded." | 13:50:12 upload_bill ok (stored) | PASS: slip stored |
+| C | img_10 again | "Item: chain (ಸರ್ಪಳಿ); karigar: K001. Gold: 30.000 g; purity: 22K; wastage: 4%. Slip date: 13-12-2026 ... Please confirm or correct these fields." | no upload_bill call | **FAIL**: the Bill Reader skipped the tool, so no duplicate check ran |
+
+Findings:
+- The Bill Reader called upload_bill in one of two chats. Fix: Manager "Photo of a bill, slip or invoice -> Bill Reader, every time (never read a slip yourself ...)". Bill Reader: "This call comes before any reply, for every slip image ...: a reply without an upload_bill result is not allowed."
+- Reads B and C spelled the Kannada item differently (ಸರಪಳಿ / ಸರ್ಪಳಿ), so an exact match on every field would miss duplicates. Fix (server): the duplicate fingerprint uses only the key facts (karigar, order ref, weights, purity, wastage %, amount, date), normalised ("30" = "30.000", "13-12-2026" = "2026-12-13", "22 k" = "22K"). The test covers this; 28 passed.

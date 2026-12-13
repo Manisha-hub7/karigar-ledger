@@ -150,9 +150,10 @@ def test_06_slip_without_image_is_stored_and_same_details_flag_possible_duplicat
               "purity": "22K", "wastage_pct": "4", "date": "2026-12-13"}
     first = ok(client, "upload_bill", uploaded_by="J001", bill_type="issue_slip", extracted_fields=fields)
     assert first["status"] == "stored" and first["image_stored"] is False and first["duplicate_check"] == "fields"
-    # The same slip photographed again: same details (spacing and case do not matter) -> possible duplicate.
-    again = dict(fields, item=" Chain ")
-    second = ok(client, "upload_bill", uploaded_by="J001", bill_type="issue_slip", extracted_fields=again)
+    # The same slip read again: item spelled differently, weight "30", date in the slip's own format,
+    # another bill_type guess -> still a possible duplicate.
+    again = dict(fields, item=" Chain ", item_original="ಸರ್ಪಳಿ", gold_weight_g="30", purity="22 k", date="13-12-2026")
+    second = ok(client, "upload_bill", uploaded_by="J001", bill_type="unknown", extracted_fields=again)
     assert second["status"] == "possible_duplicate" and second["earlier_record"]["bill_id"] == first["bill_id"]
     # A different slip (another weight) is stored normally.
     other = ok(client, "upload_bill", uploaded_by="J001", bill_type="issue_slip",
