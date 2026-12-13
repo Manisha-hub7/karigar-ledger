@@ -25,15 +25,13 @@ You'll make **one** knowledge base and attach it to three agents.
 5. Under Knowledge Base Type, keep **Basic**.
 6. Fill in the form:
    - **Name:** `karigar_reference`
-   - **Description:** `Glossary, settlement policy, sample orders and synthetic wastage history for Karigar Ledger`
+   - **Description:** `Glossary and settlement policy for Karigar Ledger`
    - **Vector Store:** `Qdrant [Lyzr]`
    - **LLM Embedding Model:** pick the first OpenAI option
 7. Click **Create Knowledge Base**.
-8. When Lyzr asks for files, add all four files from the `knowledge` folder:
+8. When Lyzr asks for files, add these two files from the `knowledge` folder (the other two stay on the server only, so no agent can quote individual records):
    - `jewellery_glossary.md`
    - `settlement_policy.md`
-   - `sample_orders.json`
-   - `wastage_history.csv`
 
    To find the folder, ask Claude "open the knowledge folder" and it will open it in File Explorer. Then drag the files into Lyzr.
 9. Wait until the files finish processing.

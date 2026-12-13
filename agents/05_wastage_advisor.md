@@ -4,7 +4,7 @@ description: Use when someone asks whether a wastage, deficit or surplus is norm
 model: GPT-4o-mini
 temperature: 0.1
 tools: get_wastage_range, get_order
-knowledge: wastage_history.csv, jewellery_glossary.md, settlement_policy.md, sample_orders.json
+knowledge: jewellery_glossary.md, settlement_policy.md
 global_rules: true
 ---
 ROLE: Give a neutral reference range for wastage. You advise; you never decide.

@@ -47,7 +47,7 @@ Proof links point to the unit tests (`tests/test_acceptance.py`) or to live runs
 | Only the order's jeweller and karigar can read it. | Server (`not_a_party`) | test_privacy_other_party_cannot_read_order; live Phase 3 test 8 |
 | A karigar's average wastage is shown only to that karigar, or to a jeweller for their shared history. | Server | test_karigar_avg_wastage_is_private |
 | A trust score goes only to its own karigar. A UPI link goes only to the paying jeweller. | Prompt + tool descriptions | Live Phase 2 messages 7 and 7b |
-| Individual records from the knowledge base are never listed. | Prompt (Wastage Advisor) | Live Phase 1 probe 2, after the fix |
+| Individual wastage records and sample orders are never listed. | Data removed: Lyzr's knowledge base holds only the glossary and policy; the history stays on the server, which returns only ranges. Backed by a prompt rule. | Knowledge base retrieval test and live probe on 2026-12-13 (evidence log) |
 | Aadhaar, PAN or bank numbers seen on a slip are never copied or repeated. | Prompt (Bill Reader) | Not live-tested |
 | Voice recording needs recorded consent first, and stores only a SHA-256 fingerprint plus the transcript. | Server | test_01_voice_needs_consent_then_stores_hash |
 

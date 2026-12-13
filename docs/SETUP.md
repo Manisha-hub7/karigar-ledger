@@ -52,7 +52,7 @@ Register real users with `POST /admin/users` (`user_id, role, name, language, up
 
 1. Create agents 01 to 09 from their cards. Use the Description field exactly as written; the Manager routes on it.
 2. Add the tools once: Connections > Tools > New > Custom Tool (OpenAPI). Paste `all_tools.lyzr.json`, set **Default Headers** to `{"Content-Type": "application/json", "X-API-Key": "<your key>"}`, untick **Enhance Descriptions**, then Add Tool. Lyzr creates one tool per operation (`openapi-<tool set name>-<tool>`).
-3. In each agent's Tools section, add only the tools listed on its card (each needs a one-line instruction). Upload knowledge: all four `knowledge/` files to Wastage Advisor, `jewellery_glossary.md` to Voice Intake, `settlement_policy.md` to Settlement Agent.
+3. In each agent's Tools section, add only the tools listed on its card (each needs a one-line instruction). Upload knowledge: `jewellery_glossary.md` and `settlement_policy.md` to Wastage Advisor (keep `wastage_history.csv` and `sample_orders.json` off Lyzr: the server reads the history itself, and records in a knowledge base can be quoted), `jewellery_glossary.md` to Voice Intake, `settlement_policy.md` to Settlement Agent.
 4. If the public URL changes, open each tool on Connections > Tools ("..." > Edit). In its OpenAPI Config, change only `base_url`, then click Update. The key in `default_headers` stays as it is.
 5. Create the Manager (00), add 01 to 09 as managed agents, and turn on Memory. Turn on Human-in-the-loop for settlement and disputes if your version has it.
 6. Test each agent alone (docs/TESTING.md), then through the Manager.

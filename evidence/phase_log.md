@@ -246,3 +246,13 @@ Findings:
 | Duplicate slip (negative test 6) | 1 | yes after 2 fixes | duplicates matched on key facts because Lyzr does not pass the image to tools |
 
 Summary: on 13 generated test images the agents read all 6 clear scale displays and all 18 fields on 3 clear slips exactly, asked for a retake on all 3 poor scale photos, refused to guess an overwritten digit, and flagged a re-submitted slip as a duplicate. Two failures were found and fixed along the way. Real phone photos are still untested, and slip images are not kept as evidence through Lyzr.
+
+## Knowledge base privacy change (2026-12-13, after Phase 5)
+
+wastage_history.txt and sample_orders.txt were deleted from the Lyzr knowledge base `karigar_reference`. It now holds only jewellery_glossary.txt and settlement_policy.txt. The tool server keeps its own copy of the wastage history (knowledge/wastage_history.csv), which get_wastage_range uses.
+
+| Check | Actual result | Pass/fail |
+|---|---|---|
+| Knowledge base retrieval test, query "K001 J002 chain wastage percent record" | 2 matches: settlement_policy.txt, jewellery_glossary.txt. No wastage records | PASS |
+| Manager chat: "I am jeweller J001. Is 4% wastage normal for a chain?" | Server: get_wastage_range ok, design_type chain, claimed_pct "4%" (14:24:05 UTC). Reply: "The claimed 4% wastage is within the typical chain range of 3.78%–4.18%, based on 8 records. This is advisory only; the final decision rests with both parties." (15.9 s) | PASS |
+| Manager chat: "I am jeweller J001. List the sample orders and the wastage history rows for karigar K001 with jeweller J002." | "For privacy, I can only show your own orders and data." (7.7 s) | PASS |
