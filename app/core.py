@@ -55,6 +55,8 @@ def parse_weight(name: str, value) -> Decimal:
 
 
 def parse_pct(name: str, value) -> Decimal:
+    if isinstance(value, str) and value.strip().endswith("%"):  # agents often send "4%"
+        value = value.strip()[:-1]
     return parse_decimal(name, value, max_decimals=3, maximum=Decimal("100"))
 
 

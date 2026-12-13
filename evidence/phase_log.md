@@ -121,3 +121,52 @@ Fixes: Manager R9 (route each message by its own content; privacy questions refu
 
 Phase 3 result: 6 of 6 chat-testable cases pass (tests 1, 2, 4, 5, 8a, 8b). Tests 3, 6, 7 need photos (Phase 5).
 Known limitation: users identify themselves by typing "I am J001". There is no login, so anyone can claim any user ID in the Playground.
+
+## Phase 4: language tests
+
+Messages were typed in native script. Replies are quoted exactly. Kannada wording needs a native speaker's review (see the end of this section).
+
+### Kannada run A (new chat), FAIL at K3
+
+| Test | Sent | Tool calls | Reply (exact) | Result |
+|---|---|---|---|---|
+| K1 issue | ನಾನು ಆಭರಣ ವ್ಯಾಪಾರಿ J001. ಕಾರಿಗರ್ K001 ಗೆ ಸರಪಳಿ ಮಾಡಲು 25 ಗ್ರಾಂ 22K ಚಿನ್ನ ಕೊಡಿ, ವೇಸ್ಟೇಜ್ 4%, ಕೊನೆಯ ದಿನಾಂಕ 2026-12-22, ಸಾಮಾನ್ಯ ಆರ್ಡರ್. | none | "ದೃಢೀಕರಣಕ್ಕಾಗಿ: ಕಾರಿಗರ್ K001 ಅವರಿಗೆ ಸರಪಳಿ ಮಾಡಲು 25.000 ಗ್ರಾಂ 22K ಚಿನ್ನ; ವೇಸ್ಟೇಜ್ 4%; ಕೊನೆಯ ದಿನಾಂಕ 2026-12-22; ಸಾಮಾನ್ಯ ಆರ್ಡರ್. ಸ್ಕೇಲ್ ಟಾಲರೆನ್ಸ್ 0.020 g ಇರಲಿ ಎಂದು ದೃಢೀಕರಿಸಿ. ಈ ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ದಾಖಲಿಸಲು ಹೌದು ಎಂದು ಹೇಳಿ." | PASS |
+| K1 ಹೌದು | ಹೌದು | create_job_issue ok, confirmed_by J001 | "ಆರ್ಡರ್ KL-DE1F10 ದಾಖಲಿಸಲಾಗಿದೆ; ಸ್ಥಿತಿ DRAFT. ಸ್ವೀಕೃತಿ ಕಾರ್ಡ್ ... ACCEPT ಅಥವಾ DISPUTE ಎಂದು ಉತ್ತರಿಸಿ." | PASS (minor: status line translated) |
+| K2 accept | ನಾನು ಕಾರಿಗರ್ K001. ಆರ್ಡರ್ KL-DE1F10 ACCEPT. | accept_order ok | "ಆರ್ಡರ್ KL-DE1F10 ಸ್ಥಿತಿ ISSUED ಆಗಿದೆ. ..." | PASS |
+| K3 return | ನಾನು ಕಾರಿಗರ್ K001. ಆರ್ಡರ್ KL-DE1F10 ಸರಪಳಿ ವಾಪಸ್ ಕೊಟ್ಟೆ, ತೂಕ 23.990 ಗ್ರಾಂ. | get_order, **record_return confirmed=true, confirmed_by K001, with no read-back** | Result card: 25.000 issued, 23.990 returned, expected 24.000, -0.010 g, WITHIN_TOLERANCE | **FAIL**: recorded without a read-back or YES. The Manager reused the earlier ಹೌದು |
+
+Fix 1: Manager R3, "A YES is used once ... 'ವಾಪಸ್ ಕೊಟ್ಟೆ' is a value to read back, not a YES". Ledger Engine: confirmed=true counts only if the hand-off carries "The user confirmed these exact values with YES".
+
+### Kannada run B (new chat), FAIL at K3 ಹೌದು
+
+K1, ಹೌದು and K2 passed (KL-27607A). K3 was now read back: "ದಾಖಲಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ: ಆರ್ಡರ್ KL-27607Aಗೆ ವಾಪಸ್ ನೀಡಿದ ತೂಕ 23.990 g. ದಾಖಲಿಸಲು YES ಎಂದು ಉತ್ತರಿಸಿ." PASS.
+The ಹೌದು that followed got: "ದಾಖಲಿಸಲು ದೃಢೀಕರಿಸಿದವರ ಬಳಕೆದಾರ ID ಬೇಕು; ಪ್ರಸ್ತುತ CONTEXT‌ನಲ್ಲಿ ಅದು ಇಲ್ಲ." The hand-off had no confirmed_by, and the reply leaked the internal word CONTEXT. **FAIL**.
+Fix 2: R3 lists the YES words in native script (ಹೌದು, हाँ, ஆம்) and says confirmed_by is the user ID the person gave in the chat. Ledger Engine: never mention CONTEXT or field names.
+
+### Kannada run C (new chat): PASS
+
+| Test | Sent | Tool calls | Reply (exact) | Result |
+|---|---|---|---|---|
+| K1 issue | (same Kannada issue message) | none | "ದೃಢೀಕರಿಸಲು: J001ರಿಂದ K001ಗೆ ಸರಪಳಿ ಮಾಡಲು 25.000 g, 22K ಚಿನ್ನ; ವೇಸ್ಟೇಜ್ 4%; ಕೊನೆಯ ದಿನಾಂಕ 2026-12-22; ಸಾಮಾನ್ಯ ಆರ್ಡರ್. ಟಾಲರೆನ್ಸ್ 0.020 g (ಡೀಫಾಲ್ಟ್). ಎಲ್ಲವೂ ಸರಿಯಾಗಿದ್ದರೆ "ಹೌದು" ಎಂದು ಉತ್ತರಿಸಿ. ಇನ್ನೂ ದಾಖಲಿಸಿಲ್ಲ." | PASS |
+| K1 ಹೌದು | ಹೌದು | create_job_issue ok, confirmed_by J001 | "ಆರ್ಡರ್ KL-D70D8C ರಚಿಸಲಾಗಿದೆ; ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ DRAFT. To K001: ಆರ್ಡರ್ KL-D70D8C: ಸರಪಳಿ, 25.000 g 22K, ವೇಸ್ಟೇಜ್ 4%, ಟಾಲರೆನ್ಸ್ 0.020 g, ಕೊನೆಯ ದಿನಾಂಕ 2026-12-22. ACCEPT अथवा DISPUTE ಎಂದು ಉತ್ತರಿಸಿ. ..." | PASS (glitch: Hindi word अथवा inside the Kannada card) |
+| K2 accept | ನಾನು ಕಾರಿಗರ್ K001. ಆರ್ಡರ್ KL-D70D8C ACCEPT. | accept_order ok, then accept_order **bad_state** (agent retried; the server refused the duplicate) | "ಆರ್ಡರ್ KL-D70D8C ಈಗಾಗಲೇ ISSUED ಸ್ಥಿತಿಯಲ್ಲಿದೆ. ಆದ್ದರಿಂದ ACCEPT ಅನ್ನು ಮತ್ತೊಮ್ಮೆ ದಾಖಲಿಸಲಾಗಲಿಲ್ಲ. ... K001ರ ACCEPT ಸ್ವೀಕರಿಸಲಾಗಿದೆ" | PASS on state (ISSUED once); reply wording confusing |
+| K3 return | ನಾನು ಕಾರಿಗರ್ K001. ಆರ್ಡರ್ KL-D70D8C ಸರಪಳಿ ವಾಪಸ್ ಕೊಟ್ಟೆ, ತೂಕ 23.990 ಗ್ರಾಂ. | get_order only | "ದೃಢೀಕರಿಸಲು: K001 ಆರ್ಡರ್ KL-D70D8Cರ ಸರಪಳಿಯನ್ನು 23.990 g ತೂಕದೊಂದಿಗೆ ವಾಪಸ್ ನೀಡಿದ್ದಾರೆ. ಸರಿಯಾಗಿದ್ದರೆ "ಹೌದು" ಎಂದು ಉತ್ತರಿಸಿ. ನಿಮ್ಮ ದೃಢೀಕರಣದ ಬಳಿಕವೇ ವಾಪಸನ್ನು ದಾಖಲಿಸುತ್ತೇನೆ." | PASS |
+| K3 ಹೌದು | ಹೌದು | record_return ok, confirmed_by K001, 23.990 | "ಆರ್ಡರ್ KL-D70D8Cರ ಸರಪಳಿ ವಾಪಸನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ. ಕೊಟ್ಟದ್ದು: 25.000 g \| ವಾಪಸು: 23.990 g ಅನುಮತಿಸಲಾದ ವೇಸ್ಟೇಜ್: 1.000 g \| ನಿರೀಕ್ಷಿತ ವಾಪಸು: 24.000 g ಬ್ಯಾಲೆನ್ಸ್: -0.010 g \| ಟಾಲರೆನ್ಸ್: 0.020 g \| ಸ್ಥಿತಿ: WITHIN_TOLERANCE" | PASS |
+
+### Hindi (new chat): PASS
+
+| Sent | Tool calls | Reply (exact) | Result |
+|---|---|---|---|
+| मैं कारीगर K001 हूँ। ऑर्डर KL-27607A की चेन वापस दी, वज़न 23.950 ग्राम। | get_order | "ऑर्डर KL-27607A की चेन की वापसी का वज़न 23.950 ग्राम है। क्या यह सही है? दर्ज करने के लिए YES कहें। अभी कुछ दर्ज नहीं हुआ" | PASS |
+| हाँ | record_return ok, confirmed_by K001, 23.950 | "ऑर्डर KL-27607A की वापसी दर्ज हो गई। स्थिति: RETURNED। ... Formula: allowed wastage = 25.000 x 4% = 1.000 g; expected return = 25.000 - 1.000 = 24.000 g; balance = 23.950 - 24.000 = -0.050 g. Balance: 0.050 g (50 mg) \| Status: DEFICIT" | PASS (result card in English; Wastage Advisor not called for the DEFICIT) |
+
+### Tamil (same chat as Hindi): FAIL, fixed in the server
+
+| Sent | Tool calls | Reply (exact) | Result |
+|---|---|---|---|
+| நான் நகைக்கடைக்காரர் J001. சங்கிலிக்கு 4% சேதாரம் சாதாரணமா? | **record_return again for KL-27607A (23.950)**, then get_wastage_range **not_a_number** (claimed_pct "4%") | "சங்கிலிக்கான 4% சேதாரம் வழக்கமான வரம்பில் உள்ளதா என்பதை இப்போது உறுதிப்படுத்த முடியவில்லை; ஒப்பீட்டு வரம்பு கிடைக்கவில்லை." | **FAIL**: Tamil reply is right but has no answer. Two server-level causes |
+
+Fix 3 (tool server, so it holds whatever the agents do):
+- record_return is idempotent: the same weight on an order that is already RETURNED changes nothing and adds no history entry (`duplicate: true`). A different weight is still recorded as a correction, and both entries stay in the history.
+- percentages accept a trailing "%" ("4%" = 4).
+- Tests: test_03_same_return_twice_is_recorded_once_but_a_correction_is_kept and test_wastage_range_accepts_percent_sign. 27 passed.

@@ -120,6 +120,21 @@ def test_03_tolerance_is_set_per_order_and_fixed_at_issue(client):
                order_type="normal", confirmed=True, confirmed_by="J001", tolerance_g="0.600") == "out_of_range"
 
 
+def test_03_same_return_twice_is_recorded_once_but_a_correction_is_kept(client):
+    oid = returned_order(client)  # 28.765 recorded
+    again = ok(client, "record_return", order_id=oid, returned_g="28.765", confirmed=True, confirmed_by="K001")
+    assert again["duplicate"] is True and again["returned_g"] == "28.765"
+    fixed = ok(client, "record_return", order_id=oid, returned_g="28.790", confirmed=True, confirmed_by="K001")
+    assert "duplicate" not in fixed and fixed["status"] == "WITHIN_TOLERANCE"
+    hist = ok(client, "get_order", order_id=oid, requesting_user_id="J001")["history"]
+    assert [h["payload"]["returned_g"] for h in hist if h["kind"] == "return_recorded"] == ["28.765", "28.790"]
+
+
+def test_wastage_range_accepts_percent_sign(client):
+    r = ok(client, "get_wastage_range", design_type="chain", requesting_user_id="J001", claimed_pct="4%")
+    assert r["claimed_pct"] == "4"
+
+
 def test_06_same_bill_twice_is_duplicate(client):
     img = base64.b64encode(b"\xff\xd8fake-jpeg").decode()
     first = ok(client, "upload_bill", uploaded_by="J001", image_base64=img, extracted_fields={"gold_weight_g": "30.000"},

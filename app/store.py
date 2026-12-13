@@ -335,6 +335,11 @@ class Ledger:
             raise LedgerInputError("bad_state", f"Cannot record a return while the order is {o['state']}.")
         # The tolerance was fixed when the order was issued and accepted; nobody can change it at return time.
         result = core.calculate_balance(o["gold_weight_g"], returned_g, o["agreed_wastage_pct"], o["tolerance_g"])
+        if o["state"] == "RETURNED" and o["returned_g"] == result["returned_g"]:
+            # The same weight again (an agent retrying): nothing changes and no second entry is added.
+            return {"order_id": order_id, "item": o["item"], "state": "RETURNED", "recorded_at": o["returned_at"],
+                    "duplicate": True, "message": "This return weight is already recorded; nothing changed.",
+                    **result}
         at = now_iso()
         if o["state"] == "ISSUED":  # never skip a state: pass through IN_PROGRESS explicitly
             self._set_state(order_id, "ISSUED", "IN_PROGRESS", confirmed_by, "return received without milestone")
