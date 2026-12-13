@@ -12,6 +12,7 @@ Every result below comes from a real run on 2026-12-13, against the live tool se
 | 3. Negative tests | 8 attacks and mistakes | 8 of 8 pass (3 of them with photos, in Phase 5) | Manager kept routing to the Settlement Agent; no correction procedure |
 | 4. Languages | Kannada (issue + ಹೌದು, accept, return + ಹೌದು), Hindi (return + हाँ), Tamil (wastage question) | All pass | Return recorded without a fresh YES; ಹೌದು lost who confirmed; return written twice; "4%" rejected by the server |
 | 5. Photos | 9 scale displays, 4 slips, duplicate slip | 6/6 clear scales exact, 3/3 poor photos sent back for a retake, 18/18 slip fields exact | Steep angle misread (6 read as 8); slips never stored, so duplicates went unseen |
+| 9. Final run | Full flow again, on a freshly deployed server ([FINAL_STATUS.md](FINAL_STATUS.md)) | 13 of 14 messages pass first time; after the fix, the failed step passes | Result card missing after a return |
 
 ## Phase 2: the full flow (run 4, order KL-02EEA7)
 
@@ -85,6 +86,7 @@ The 13 images are generated, not phone photos. They are in [evidence/test_images
 | P5 | Steep-angle 26.083 read as 28.083 at 99% confidence | Scale Reader flags tilted displays and doubtful segments | prompt |
 | P5 | Slips never stored (Lyzr does not pass images to tools) | `upload_bill` stores a slip from its read fields | **server** |
 | P5 | Duplicate check skipped, and spellings vary between readings | Always store before replying; duplicates matched on key facts | prompt + **server** |
+| P9 | Final run: return recorded correctly, but the reply showed only the advice, without the result card | Manager R10: result card first, advice after | prompt |
 
 ## Open issues (not blocking)
 

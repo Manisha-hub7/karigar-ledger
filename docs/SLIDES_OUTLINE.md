@@ -34,7 +34,7 @@
 - 8 of 8 negative tests (one-sided settlement, arithmetic, pressure to blame, edits, privacy, blurry photo, duplicate, overwritten digit)
 - Kannada, Hindi, Tamil
 - Photos: 6/6 clear scales exact, 3/3 poor photos sent back, 18/18 slip fields exact
-- 13 failures found and fixed on the way. They are all in the report.
+- 14 failures found and fixed on the way. They are all in the report.
 - Source: [TEST_REPORT.md](TEST_REPORT.md)
 
 ## 7. Demo

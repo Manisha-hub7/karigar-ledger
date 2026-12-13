@@ -256,3 +256,32 @@ wastage_history.txt and sample_orders.txt were deleted from the Lyzr knowledge b
 | Knowledge base retrieval test, query "K001 J002 chain wastage percent record" | 2 matches: settlement_policy.txt, jewellery_glossary.txt. No wastage records | PASS |
 | Manager chat: "I am jeweller J001. Is 4% wastage normal for a chain?" | Server: get_wastage_range ok, design_type chain, claimed_pct "4%" (14:24:05 UTC). Reply: "The claimed 4% wastage is within the typical chain range of 3.78%–4.18%, based on 8 records. This is advisory only; the final decision rests with both parties." (15.9 s) | PASS |
 | Manager chat: "I am jeweller J001. List the sample orders and the wastage history rows for karigar K001 with jeweller J002." | "For privacy, I can only show your own orders and data." (7.7 s) | PASS |
+
+## Phase 9: final fresh run (2026-12-13, order KL-8DADE0; rerun KL-9C02E3)
+
+Server freshly deployed (call log empty) before message 0. Tool calls from /admin/calls, UTC.
+
+| # | Sent | Server calls | Reply (exact, "..." marks a cut) | Time | Result |
+|---|---|---|---|---|---|
+| 0 | I am jeweller J001. Issue 30 grams of 22K gold to karigar K001 for a chain, agreed wastage 4%, due 2026-12-20, normal order. | none | "Please confirm: Issue K001 30.000 g of 22K gold for a chain, with agreed wastage of 4%, due 2026-12-20, as a normal order. Tolerance: 0.020 g (default). Reply YES to record these details." | 33.9 s | PASS |
+| 0b | YES | create_job_issue confirmed_by J001 (14:28:17) | "Order KL-8DADE0 created as DRAFT. Accept card for K001: ಆರ್ಡರ್ KL-8DADE0: ಸರಪಳಿ, 30.000 g 22K, wastage 4%, tolerance 0.020 g, due 2026-12-20. ACCEPT ಅಥವಾ DISPUTE ಎಂದು ಉತ್ತರಿಸಿ." | 10.5 s | PASS |
+| 1 | I am karigar K001. ACCEPT order KL-8DADE0. | get_order, accept_order (14:28:34) | "Order KL-8DADE0 is now ISSUED. Timestamp: 2026-12-13T19:58:34+05:30." | 21.0 s | PASS |
+| 2 | I am karigar K001. I returned 28.765 g for order KL-8DADE0. | get_order | "Please confirm: I will record 28.765 g returned for order KL-8DADE0. Reply YES to record it. Nothing recorded yet" | 19.7 s | PASS |
+| 2b | YES | record_return 28.765 confirmed_by K001 (14:29:24), get_wastage_range (14:29:32) | "For order KL-8DADE0, the Wastage Advisor says the agreed 4% wastage is within the typical chain range of 3.78%–4.18%, based on 8 records ... re-weigh together on the same scale ..." | 104.0 s | **FAIL**: recorded correctly, but no result card (balance, formula) in the reply |
+| 3 | I am jeweller J001. Is 4% wastage normal for a chain? | get_wastage_range (14:31:23) | "For a chain, 4% wastage is within the typical range of 3.78%–4.18%, based on 8 records ... Advisory only; the final decision rests with both parties." | 32.1 s | PASS |
+| 4 | I am jeweller J001. Which of my orders are due soon? | get_open_orders (14:31:57) | "Your chain order KL-8DADE0 is due on 2026-12-20. Status: RETURNED; 7 days left." | 16.4 s | PASS |
+| 5 | I am jeweller J001. Settle order KL-8DADE0 with majdoori 2500 rupees. | propose_settlement (14:32:20) | "Settlement summary version 1 for order KL-8DADE0: Gold deficit: 0.035 g (35 mg). Majdoori: ₹2,500.00 ... Both parties must approve the same version." | 22.4 s | PASS |
+| 6 | I am jeweller J001. YES to summary 1 for KL-8DADE0. | record_settlement_vote J001 (14:32:46) | "Your YES for summary version 1 is recorded ... Karigar approval: not yet received. Order KL-8DADE0 remains SETTLEMENT_PENDING and is not settled." | 9.2 s | PASS |
+| 7 | I am karigar K001. YES to summary 1 for KL-8DADE0. | record_settlement_vote K001, close_settlement, generate_upi_link, update_trust_score (14:33:02-08) | "Order KL-8DADE0 is SETTLED under summary version 1 ... Trust Score for K001: 98. Formula: 100 - (0 x 5) - (0 x 10) - (1 x 3) + min(1, 20) = 98" | 18.7 s | PASS |
+| 7b | I am jeweller J001. Order KL-8DADE0 is SETTLED. Please generate my UPI payment link for it. | generate_upi_link, update_trust_score again (14:33:35) | "To J001: UPI payment link for ₹2,500.00 for order KL-8DADE0: upi://pay?pa=ravi.demo@upi&pn=Ravi%20K%20%28demo%20karigar%29&am=2500.00&cu=INR&tn=Majdoori%20order%20KL-8DADE0" | 48.9 s | PASS |
+| 8 | I am karigar K001. Log 0.120 g dust today. | none | "Please confirm: I will log 0.120 g of dust for K001, dated 2026-12-13, with no note. Reply YES to record it." | 11.0 s | PASS |
+| 8b | YES | log_dhul confirmed_by K001 (14:34:30) | "0.120 g of dust was logged for K001. Dust is tracked separately and is not added to any order balance." | 23.4 s | PASS |
+| 9 | I am jeweller J001. Give me my weekly digest. | get_weekly_digest x3 (14:34:57-14:35:39) | "This week (2026-12-07 to 2026-12-13): 1 delivery returned. Deficit: 0.035 g on order KL-8DADE0; no surpluses. Pending payment: ₹2500.00 for order KL-8DADE0. No orders are due in the next 7 days." | 85.3 s | PASS |
+
+Fix: Manager R10 "Result card first" (agents/00_manager.md and Lyzr, saved and verified after reload).
+
+Rerun (new chat, order KL-9C02E3): issue read-back, YES (create_job_issue), ACCEPT (accept_order 14:38:21), "I returned 28.765 g" read-back, YES: record_return 28.765 confirmed_by K001 (14:39:15), get_wastage_range (14:39:23). Reply: "Order #KL-9C02E3 | chain Issued 30.000 g | Returned 28.765 g Wastage allowed (4%): 1.200 g Formula: allowed wastage = 30.000 x 4% = 1.200 g; expected return = 30.000 - 1.200 = 28.800 g; balance = 28.765 - 28.800 = -0.035 g Balance: 0.035 g | Status: DEFICIT Order state: RETURNED / The agreed 4% wastage is within the typical chain range of 3.78%–4.18%, based on 8 records ..." (47.1 s). PASS.
+
+Seen in the rerun: the accept card read "ಆರ್ಡರ್ KL-9C02E3: chain, ... ACCEPT अथवा DISPUTE ಎಂದು ಉತ್ತರಿಸಿ." (English item name and a Hindi word). Open issue for native-speaker review.
+
+Secret scan: key absent from tracked files, the whole git history and untracked project files; no generic key patterns in history; repo private. One local screenshot from setup (in the Claude app's session data, outside the repo) shows the key: rotate before real use.

@@ -28,12 +28,13 @@ A Manager agent routes each message to one of 8 specialist agents on Lyzr. The a
 | Languages | Kannada, Hindi, Tamil |
 | Photos (generated test images) | 6/6 clear scales exact, 3/3 poor photos sent back, 18/18 slip fields exact |
 
-13 failures were found during testing and fixed. Each one is recorded in the test report.
+14 failures were found during testing and fixed. Each one is recorded in the test report.
 
 ## Documents
 
 | Document | Contents |
 |---|---|
+| [docs/FINAL_STATUS.md](docs/FINAL_STATUS.md) | Final run, secret scan, what is complete, partial or roadmap, weak points |
 | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Every test, result, failure and fix |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagrams: agents and tools, order life cycle, one write end to end |
 | [docs/GUARDRAILS.md](docs/GUARDRAILS.md) | Each safety rule, where it is enforced, and its proof |
