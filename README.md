@@ -39,7 +39,8 @@ A Manager agent routes each message to one of 8 specialist agents on Lyzr. The a
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagrams: agents and tools, order life cycle, one write end to end |
 | [docs/GUARDRAILS.md](docs/GUARDRAILS.md) | Each safety rule, where it is enforced, and its proof |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | The 5-minute demo, with narration |
-| [docs/SLIDES_OUTLINE.md](docs/SLIDES_OUTLINE.md) | 8-slide pitch outline |
+| [docs/Karigar_Ledger_Pitch.pptx](docs/Karigar_Ledger_Pitch.pptx) | 11-slide pitch deck, with speaker notes |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Ready-to-paste submission text |
 | [docs/SETUP.md](docs/SETUP.md) | Run the server and set up the Lyzr agents |
 | [evidence/](evidence/) | Raw test log and the test images |
 
