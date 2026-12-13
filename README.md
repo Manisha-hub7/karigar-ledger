@@ -2,6 +2,8 @@
 
 **A trusted gold job-work ledger for jewellers and karigars, built as a multi-agent system on Lyzr.**
 
+Team **Spectra** · Tech4Bharat GAVS Hackathon · Jeweltech theme
+
 A jeweller gives a karigar gold by weight. The karigar returns jewellery, keeping an agreed wastage. When a few hundred milligrams go missing, each side has only its own notebook. Karigar Ledger keeps one shared record that both sides confirm, in their own language, from typed messages or photos of the scale and slips.
 
 ## What it does

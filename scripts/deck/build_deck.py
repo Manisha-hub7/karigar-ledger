@@ -223,7 +223,7 @@ def content_slide(n, kicker, title, notes):
     text(sl, M + 0.27, 0.40, 8, 0.3, (kicker.upper(), {"spc": 300}), size=12, color=BRONZE, bold=True,
          name="Kicker")
     place_title(sl, title, M, 0.72, CW, 0.85, 34, INK, anchor=MSO_ANCHOR.TOP)
-    text(sl, M, 7.0, 6, 0.25, [[("Karigar Ledger", {"bold": True}), ("   ◆   JewelTech track", {})]],
+    text(sl, M, 7.0, 8, 0.25, [[("Karigar Ledger", {"bold": True}), ("   ◆   Team Spectra   ◆   Tech4Bharat GAVS Hackathon", {})]],
          size=10, color=TAUPE, name="Footer")
     text(sl, SW - M - 1, 7.0, 1, 0.25, f"{n:02d}", size=10, color=TAUPE, align=PP_ALIGN.RIGHT,
          name="Slide number")
@@ -248,7 +248,8 @@ def pill(sl, x, y, w, h, label, color, size=13, fill=None, bold=False):
 sl = prs.slides.add_slide(L_TITLE)
 set_bg(sl, image=A / "bg_dark.jpg")
 box(sl, MSO_SHAPE.DIAMOND, 0.9, 1.68, 0.16, 0.16, fill=GOLD_L, name="Kicker gem")
-text(sl, 1.18, 1.6, 6, 0.32, ("JEWELTECH TRACK", {"spc": 400}), size=14, color=GOLD_L, bold=True, name="Track")
+text(sl, 1.18, 1.6, 6.3, 0.32, ("TECH4BHARAT GAVS HACKATHON  ·  JEWELTECH", {"spc": 250}), size=13, color=GOLD_L,
+     bold=True, name="Hackathon and track")
 place_title(sl, None, 0.9, 2.05, 7.6, 1.25, 60, CREAM_ON_DARK,
             runs=[("Karigar ", {"color": CREAM_ON_DARK}), ("Ledger", {"color": GOLD_L})])
 sub = sl.placeholders[1]
@@ -259,6 +260,8 @@ x = 0.9
 for label, w in [("Multi-agent on Lyzr", 2.35), ("Kannada · Hindi · Tamil", 2.75), ("Scale & slip photos", 2.4)]:
     pill(sl, x, 4.75, w, 0.46, label, GOLD_L, size=13)
     x += w + 0.2
+text(sl, 0.9, 5.65, 6, 0.4, [[("Presented by  ", {"color": MUTED_ON_DARK, "bold": False}),
+                               ("Team Spectra", {"color": GOLD_L, "bold": True})]], size=18, name="Team")
 text(sl, 0.9, 6.55, 8, 0.3, "Lyzr Agent Studio  +  a FastAPI tool server that does every calculation",
      size=12, color=MUTED_ON_DARK, name="Built with")
 sl.notes_slide.notes_text_frame.text = (
@@ -569,7 +572,7 @@ for i, (ic, d) in enumerate(nexts):
 sl = prs.slides.add_slide(L_TITLE_ONLY)
 set_bg(sl, image=A / "bg_dark.jpg")
 box(sl, MSO_SHAPE.DIAMOND, 0.9, 1.88, 0.16, 0.16, fill=GOLD_L, name="Kicker gem")
-text(sl, 1.18, 1.8, 6, 0.32, ("THANK YOU", {"spc": 400}), size=14, color=GOLD_L, bold=True, name="Kicker")
+text(sl, 1.18, 1.8, 6, 0.32, ("THANK YOU  ·  TEAM SPECTRA", {"spc": 300}), size=14, color=GOLD_L, bold=True, name="Kicker")
 place_title(sl, None, 0.9, 2.25, 7.4, 1.9, 46, CREAM_ON_DARK,
             runs=[("Gold is precious.\n", {"color": CREAM_ON_DARK}), ("So is trust.", {"color": GOLD_L})])
 text(sl, 0.9, 4.3, 6.4, 0.9, "Karigar Ledger keeps one record that both sides confirm, in their own language.",
@@ -590,9 +593,9 @@ for s in prs.slides:
     for ph in list(s.placeholders):
         if ph.placeholder_format.idx != 0 and ph.has_text_frame and not ph.text_frame.text.strip():
             ph._element.getparent().remove(ph._element)
-prs.core_properties.title = "Karigar Ledger: JewelTech pitch"
+prs.core_properties.title = "Karigar Ledger: Team Spectra, Tech4Bharat GAVS Hackathon (JewelTech)"
 prs.core_properties.subject = "Trusted gold job-work ledger for jewellers and karigars"
-prs.core_properties.author = "Karigar Ledger team"
+prs.core_properties.author = "Team Spectra"
 
 # ---------- theme colours and fonts ----------
 theme_part = prs.slide_master.part.part_related_by(RT.THEME)
