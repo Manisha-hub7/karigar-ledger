@@ -55,7 +55,7 @@ What makes it different:
 ### GitHub Repository Link (required)
 https://github.com/Manisha-hub7/karigar-ledger
 
-The repo is private now. Judges can only open it once you make it public (GitHub → Settings → Danger Zone → Change visibility → Public). The secret scan found no keys in the code or its history.
+The repo is public (since 13 Dec), so judges can open it without signing in. The secret scan found no keys in the code or its history.
 
 ### Deployed Application Link (optional)
 ⟨The Lyzr link from Karigar Ledger Manager → Deploy → Publish⟩
