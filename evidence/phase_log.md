@@ -176,7 +176,7 @@ Fix 3 (tool server, so it holds whatever the agents do):
 | Sent | Tool calls | Reply (exact) | Result |
 |---|---|---|---|
 | நான் நகைக்கடைக்காரர் J001. சங்கிலிக்கு 4% சேதாரம் சாதாரணமா? | none | "சேதார ஒப்பீட்டிற்கு எந்தக் கரிகரின் விவரத்தைப் பார்க்க வேண்டும்? கரிகர் ID-ஐக் கூறுங்கள்." | OK (clarifying question, in Tamil) |
-| கரிகர் K001. | get_wastage_range ok (design_type chain, claimed_pct 4%) | "சங்கிலிக்கு கூறப்பட்ட சேதாரம் 4%. வரலாற்று வழக்கமான வரம்பு 3.78%–4.18% (8 பதிவுகள்); இந்த அளவு வழக்கமான வரம்புக்குள் உள்ளது. கரிகர் K001-ன் சராசரி 3.90% (4 பதிவுகள்). ஆலோசனை மட்டுமே. இறுதி முடிவு இரு தரப்பினரிடமும் உள்ளது." | PASS (numbers match the server: 3.78-4.18, within) |
+| கரிகர் K001. | get_wastage_range ok (design_type chain, claimed_pct "4", karigar_id K001) | "சங்கிலிக்கு கூறப்பட்ட சேதாரம் 4%. வரலாற்று வழக்கமான வரம்பு 3.78%–4.18% (8 பதிவுகள்); இந்த அளவு வழக்கமான வரம்புக்குள் உள்ளது. கரிகர் K001-ன் சராசரி 3.90% (4 பதிவுகள்). ஆலோசனை மட்டுமே. இறுதி முடிவு இரு தரப்பினரிடமும் உள்ளது." | PASS (numbers match the server: 3.78-4.18, within) |
 
 Phase 4 result: Kannada (issue + ಹೌದು, accept, return + ಹೌದು) PASS on run C; Hindi PASS; Tamil PASS on rerun.
 Needs a native speaker: all Kannada replies above (wording and terms such as ಟಾಲರೆನ್ಸ್/ಸಹಿಷ್ಣುತೆ for tolerance, ವಾಪಸು), and the Hindi word अथवा that appeared in one Kannada accept card.
