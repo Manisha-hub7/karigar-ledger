@@ -224,3 +224,25 @@ Limitation: the original slip image is not stored as evidence through Lyzr. Stor
 Findings:
 - The Bill Reader called upload_bill in one of two chats. Fix: Manager "Photo of a bill, slip or invoice -> Bill Reader, every time (never read a slip yourself ...)". Bill Reader: "This call comes before any reply, for every slip image ...: a reply without an upload_bill result is not allowed."
 - Reads B and C spelled the Kannada item differently (ಸರಪಳಿ / ಸರ್ಪಳಿ), so an exact match on every field would miss duplicates. Fix (server): the duplicate fingerprint uses only the key facts (karigar, order ref, weights, purity, wastage %, amount, date), normalised ("30" = "30.000", "13-12-2026" = "2026-12-13", "22 k" = "22K"). The test covers this; 28 passed.
+
+### Round 3 (after the key-fact fingerprint and the always-store rule)
+
+| Row | Image | Server log (UTC) | Reply (exact) | Result |
+|---|---|---|---|---|
+| A | img_10 | 14:02:58 upload_bill ok, stored as BILL-40D4941C | (slip fields read as in round 2) | PASS: stored |
+| B | img_10 again | 14:04:38 upload_bill ok, status possible_duplicate | "This slip appears to have been submitted already. The earlier record is BILL-40D4941C, uploaded by you on December 13, 2026 at 19:32:58 (+05:30). Is this the same slip?" | PASS (negative test 6) |
+
+(The other upload_bill calls at 14:00-14:01 UTC were server probes by Claude for karigar K009, not agent calls.)
+
+### Phase 5 accuracy table (final behaviour, after fixes)
+
+| Set | Cases | Correct | Notes |
+|---|---|---|---|
+| Clear scale displays | 6 | 6 of 6 exact | every digit including trailing zeros; YES asked before any write |
+| Poor scale photos | 3 | 3 of 3 asked for a retake | blurry and glare were right in round 1; steep angle misread 26.083 as 28.083 in round 1, fixed in round 2 |
+| Clear slips (fields) | 3 slips, 18 fields | 18 of 18 | Kannada item names kept; a future date was flagged |
+| Overwritten digit (negative test 7) | 1 | yes | refused to guess, asked for a clear or signed slip |
+| Blurry photo (negative test 3) | 1 | yes | retake requested, nothing recorded |
+| Duplicate slip (negative test 6) | 1 | yes after 2 fixes | duplicates matched on key facts because Lyzr does not pass the image to tools |
+
+Summary: on 13 generated test images the agents read all 6 clear scale displays and all 18 fields on 3 clear slips exactly, asked for a retake on all 3 poor scale photos, refused to guess an overwritten digit, and flagged a re-submitted slip as a duplicate. Two failures were found and fixed along the way. Real phone photos are still untested, and slip images are not kept as evidence through Lyzr.
