@@ -10,12 +10,15 @@ so the agent always sees a readable reason instead of a bare HTTP error.
 """
 from __future__ import annotations
 
+import json
 import os
+from collections import deque
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, Optional
 
 import httpx
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from . import core
@@ -276,6 +279,39 @@ def create_app(ledger: Ledger | None = None) -> FastAPI:
         expected = os.environ.get("KL_API_KEY")
         if expected and x_api_key != expected:
             raise HTTPException(status_code=401, detail="Invalid API key")
+
+    # Call log for test evidence: which tool ran, when, for which IDs, and what it answered.
+    # Keeps IDs, flags and result codes only (no weights, files or headers), and only the last 500 calls.
+    calls: deque = deque(maxlen=500)
+    LOGGED_FIELDS = ("order_id", "jeweller_id", "karigar_id", "user_id", "requesting_user_id", "confirmed",
+                     "confirmed_by", "actor", "voter_id", "decision", "vote", "version", "tolerance_g",
+                     "returned_g", "design_type", "claimed_pct", "majdoori_inr", "dispute_outcome")
+
+    @app.middleware("http")
+    async def log_tool_calls(request: Request, call_next):
+        if request.method != "POST" or not request.url.path.startswith("/tools/"):
+            return await call_next(request)
+        raw = await request.body()
+        response = await call_next(request)
+        body = b"".join([chunk async for chunk in response.body_iterator])
+        try:
+            args = json.loads(raw or b"{}")
+            args = {k: args[k] for k in LOGGED_FIELDS if isinstance(args, dict) and k in args}
+        except ValueError:
+            args = {}
+        try:
+            res = json.loads(body)
+            outcome = "ok" if res.get("ok") else res.get("error_code", "error")
+        except ValueError:
+            outcome = f"http_{response.status_code}"
+        calls.append({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                      "tool": request.url.path.removeprefix("/tools/"), "args": args, "outcome": outcome})
+        return Response(content=body, status_code=response.status_code, headers=dict(response.headers),
+                        media_type=response.media_type)
+
+    @app.get("/admin/calls", dependencies=[Depends(check_key)], include_in_schema=False)
+    def recent_calls(since: str = ""):
+        return {"ok": True, "calls": [c for c in calls if c["at"] > since]}
 
     def tool(name: str, summary: str):
         return app.post(f"/tools/{name}", operation_id=name, summary=summary, description=summary,

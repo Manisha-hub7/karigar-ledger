@@ -290,3 +290,11 @@ def test_sample_orders_knowledge_matches_calculator():
 def test_trust_score_formula_caps():
     assert trust_score(0, 0, 0, 50)["trust_score"] == 100
     assert trust_score(10, 5, 10, 0)["trust_score"] == 0
+
+
+def test_call_log_records_tool_and_outcome(client):
+    new_order(client)
+    err(client, "record_return", order_id="KL-NOPE00", returned_g="1.000", confirmed=True, confirmed_by="J001")
+    calls = client.get("/admin/calls").json()["calls"]
+    assert [(c["tool"], c["outcome"]) for c in calls[-2:]] == [("create_job_issue", "ok"), ("record_return", "unknown_order")]
+    assert calls[-1]["args"]["order_id"] == "KL-NOPE00"
