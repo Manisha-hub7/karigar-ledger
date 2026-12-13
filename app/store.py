@@ -345,7 +345,7 @@ class Ledger:
         if prev != "RETURNED":
             self._set_state(order_id, prev, "RETURNED", confirmed_by, "return weighed and confirmed")
         self.db.commit()
-        return {"order_id": order_id, "state": "RETURNED", "recorded_at": at, **result}
+        return {"order_id": order_id, "item": o["item"], "state": "RETURNED", "recorded_at": at, **result}
 
     # ------------------------------------------------------------------ bills
     def upload_bill(self, image: bytes, ext: str, order_id, uploaded_by, bill_type, extracted_fields: dict,
