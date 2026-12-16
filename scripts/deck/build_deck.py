@@ -248,7 +248,7 @@ def pill(sl, x, y, w, h, label, color, size=13, fill=None, bold=False):
 sl = prs.slides.add_slide(L_TITLE)
 set_bg(sl, image=A / "bg_dark.jpg")
 box(sl, MSO_SHAPE.DIAMOND, 0.9, 1.68, 0.16, 0.16, fill=GOLD_L, name="Kicker gem")
-text(sl, 1.18, 1.6, 6.3, 0.32, ("TECH4BHARAT GAVS HACKATHON  ·  JEWELTECH", {"spc": 250}), size=13, color=GOLD_L,
+text(sl, 1.18, 1.6, 8.5, 0.32, ("TECH4BHARAT GAVS HACKATHON  ·  JEWELTECH  ·  PROBLEM 2.2", {"spc": 250}), size=13, color=GOLD_L,
      bold=True, name="Hackathon and track")
 place_title(sl, None, 0.9, 2.05, 7.6, 1.25, 60, CREAM_ON_DARK,
             runs=[("Karigar ", {"color": CREAM_ON_DARK}), ("Ledger", {"color": GOLD_L})])
@@ -260,11 +260,15 @@ x = 0.9
 for label, w in [("Multi-agent on Lyzr", 2.35), ("Kannada · Hindi · Tamil", 2.75), ("Scale & slip photos", 2.4)]:
     pill(sl, x, 4.75, w, 0.46, label, GOLD_L, size=13)
     x += w + 0.2
-text(sl, 0.9, 5.65, 6, 0.4, [[("Presented by  ", {"color": MUTED_ON_DARK, "bold": False}),
+text(sl, 0.9, 5.45, 6, 0.4, [[("Presented by  ", {"color": MUTED_ON_DARK, "bold": False}),
                                ("Team Spectra", {"color": GOLD_L, "bold": True})]], size=18, name="Team")
+text(sl, 0.9, 5.95, 8, 0.36, [[("Idea round:  ", {"color": MUTED_ON_DARK}), ("Sona Saakshi", {"color": CREAM_ON_DARK, "bold": True}),
+                               ("     →     Working prototype:  ", {"color": MUTED_ON_DARK}),
+                               ("Karigar Ledger", {"color": GOLD_L, "bold": True})]], size=15, name="Idea to prototype")
 text(sl, 0.9, 6.55, 8, 0.3, "Lyzr Agent Studio  +  a FastAPI tool server that does every calculation",
      size=12, color=MUTED_ON_DARK, name="Built with")
 sl.notes_slide.notes_text_frame.text = (
+    "In the idea round we called this Sona Saakshi; the working prototype is Karigar Ledger. "
     "Karigar Ledger is a shared record for gold job-work between a jeweller and a karigar. "
     "Both sides confirm every entry, in their own language, by text or by a photo of the scale or slip.")
 
